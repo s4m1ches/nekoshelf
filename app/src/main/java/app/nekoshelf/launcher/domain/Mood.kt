@@ -20,6 +20,8 @@ data class MoodInput(
     val streak: Int,
     val lastReadingDay: LocalDate?,
     val today: LocalDate,
+    /** Both books' and manga's days are known; without them a pause or streak may be wrong. */
+    val allDays: Boolean = true,
 )
 
 private const val LOW_BATTERY = 20
@@ -35,8 +37,8 @@ fun pickMood(i: MoodInput): Mood {
         battery != null && battery < LOW_BATTERY && !i.charging -> Mood.BATTERY
         i.hour in 0 until NIGHT_END_HOUR -> Mood.NIGHT
         finishedRecently(i) -> Mood.FINISHED
-        i.lastReadingDay != null && ChronoUnit.DAYS.between(i.lastReadingDay, i.today) >= MISSING_DAYS -> Mood.MISSING
-        i.streak >= STREAK_DAYS -> Mood.STREAK
+        i.allDays && i.lastReadingDay != null && ChronoUnit.DAYS.between(i.lastReadingDay, i.today) >= MISSING_DAYS -> Mood.MISSING
+        i.allDays && i.streak >= STREAK_DAYS -> Mood.STREAK
         else -> Mood.NORMAL
     }
 }

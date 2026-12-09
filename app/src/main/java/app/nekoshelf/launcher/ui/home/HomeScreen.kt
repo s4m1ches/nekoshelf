@@ -157,6 +157,8 @@ fun HomeScreen(state: HomeState, actions: HomeActions, backup: BackupActions) {
             streak = streak,
             lastReadingDay = lastDay,
             today = data.today,
+            // Before the «Манга» phase its days are missing; an available-but-absent bridge has none.
+            allDays = data.mangaLoaded,
         ),
     )
     Box(Modifier.fillMaxSize().background(Color.White)) {

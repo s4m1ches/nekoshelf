@@ -18,7 +18,8 @@ class MoodTest {
         nowBook: Book? = null,
         streak: Int = 0,
         lastReadingDay: LocalDate? = today,
-    ) = MoodInput(hour, battery, charging, nowBook, nowMs, streak, lastReadingDay, today)
+        allDays: Boolean = true,
+    ) = MoodInput(hour, battery, charging, nowBook, nowMs, streak, lastReadingDay, today, allDays)
 
     private fun book(status: String?, openedSecondsAgo: Long?) = Book(
         file = File("/books/a.epub"), title = "A", authors = null, series = null, seriesIndex = null,
@@ -88,5 +89,12 @@ class MoodTest {
 
     @Test fun lastReadingDayWithoutHistoryIsNull() {
         assertNull(lastReadingDay(emptyList(), listOf(DayStat(today, 0, 0))))
+    }
+
+    @Test fun withoutAllDaysNoMissingOrStreak() {
+        // Manga days not loaded yet: a pause or a streak from books alone may be wrong.
+        assertEquals(Mood.NORMAL, pickMood(input(lastReadingDay = today.minusDays(5), allDays = false)))
+        assertEquals(Mood.NORMAL, pickMood(input(streak = 7, allDays = false)))
+        assertEquals(Mood.NIGHT, pickMood(input(hour = 1, allDays = false)))
     }
 }
