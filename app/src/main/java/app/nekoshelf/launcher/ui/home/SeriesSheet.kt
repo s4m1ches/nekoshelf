@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -25,9 +26,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.nekoshelf.launcher.R
 import app.nekoshelf.launcher.domain.Book
+import app.nekoshelf.launcher.domain.BookItem
 import app.nekoshelf.launcher.domain.COVERS_PER_ROW
 import app.nekoshelf.launcher.domain.SeriesGroup
 import app.nekoshelf.launcher.domain.coverPages
@@ -37,9 +40,11 @@ private const val COVER_RATIO = 1.4f
 private val ROW_GAP = 14.dp
 private val HEADER = 48.dp
 private val PAGER_H = 28.dp
+/** Room under each cover for its title, two lines. */
+private val TITLE_H = 36.dp
 
 /**
- * All volumes of [group] as covers, [COVERS_PER_ROW] to a row, as many rows as fit, paged by
+ * All volumes of [group] as covers with their titles under them, [COVERS_PER_ROW] to a row, as many rows as fit, paged by
  * [nav] (swipes, ‹ ›, hardware keys). Tapping a volume opens it; Back, «Закрыть» or a swipe down
  * closes. No animation.
  */
@@ -64,7 +69,7 @@ fun SeriesSheet(group: SeriesGroup, covers: Map<File, File>, nav: ShelfNav, onBo
             val gap = 10.dp
             val coverW = (maxWidth - gap * (COVERS_PER_ROW - 1)) / COVERS_PER_ROW
             val coverH = coverW * COVER_RATIO
-            val rows = ((maxHeight - PAGER_H + ROW_GAP) / (coverH + ROW_GAP)).toInt().coerceAtLeast(1)
+            val rows = ((maxHeight - PAGER_H + ROW_GAP) / (coverH + TITLE_H + ROW_GAP)).toInt().coerceAtLeast(1)
             val pages = remember(group, rows) { coverPages(group.items, COVERS_PER_ROW, rows) }
             SideEffect {
                 nav.pageCount = pages.size.coerceAtLeast(1)
@@ -75,7 +80,14 @@ fun SeriesSheet(group: SeriesGroup, covers: Map<File, File>, nav: ShelfNav, onBo
                 page.forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                         row.forEach { item ->
-                            ShelfCover(item, coverW, coverH, covers, emptyMap(), onBook, onManga = {}, onSeries = {})
+                            Column(Modifier.width(coverW)) {
+                                ShelfCover(item, coverW, coverH, covers, emptyMap(), onBook, onManga = {}, onSeries = {})
+                                Text(
+                                    volumeCaption((item as? BookItem)?.book?.title.orEmpty(), group.name), style = serif(10.5f), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth().height(TITLE_H).padding(top = 3.dp),
+                                )
+                            }
                         }
                     }
                     Spacer(Modifier.height(ROW_GAP))
@@ -85,4 +97,11 @@ fun SeriesSheet(group: SeriesGroup, covers: Map<File, File>, nav: ShelfNav, onBo
             }
         }
     }
+}
+
+/** A volume's [title] without the leading [series] name (and the punctuation after it), if any is left. */
+internal fun volumeCaption(title: String, series: String): String {
+    if (series.isBlank() || !title.startsWith(series, ignoreCase = true)) return title
+    val rest = title.substring(series.length).trimStart { it.isWhitespace() || it in ".,:;-–—" }
+    return rest.ifEmpty { title }
 }

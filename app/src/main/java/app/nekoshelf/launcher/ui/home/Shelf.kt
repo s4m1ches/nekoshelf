@@ -102,11 +102,11 @@ private val BadgeShape = RoundedCornerShape(8.dp)
 
 /**
  * «Книги / Манга / Всё» as folder tabs standing on the bookcase's top, drawn ears over the
- * selected one, and the small mascot lying on the top at the right. Drawn above the shelf
+ * selected one, and the small mascot in [miniPose] (index in [MINI_POSES]) on the top at the right. Drawn above the shelf
  * (zIndex) so the mascot overlaps the bookcase's top edge.
  */
 @Composable
-fun ShelfTabs(tab: ShelfTab, onTab: (ShelfTab) -> Unit, modifier: Modifier = Modifier) {
+fun ShelfTabs(tab: ShelfTab, onTab: (ShelfTab) -> Unit, miniPose: Int, modifier: Modifier = Modifier) {
     val tabs = listOf(
         ShelfTab.BOOKS to R.string.tab_books,
         ShelfTab.MANGA to R.string.tab_manga,
@@ -133,7 +133,7 @@ fun ShelfTabs(tab: ShelfTab, onTab: (ShelfTab) -> Unit, modifier: Modifier = Mod
             modifier = Modifier.offset(x = TABS_START + (TAB_W + TAB_GAP) * index + (TAB_W - 46.dp) / 2).size(46.dp, EARS_H),
         )
         Image(
-            painterResource(R.drawable.mascot_mini), contentDescription = null,
+            painterResource(MINI_POSES[miniPose.coerceIn(0, MINI_POSES.lastIndex)]), contentDescription = null,
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 44.dp).offset(y = 5.dp).size(72.dp, 38.5.dp),
         )
     }

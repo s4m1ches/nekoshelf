@@ -39,6 +39,8 @@ import app.nekoshelf.launcher.ui.backup.BackupController
 import app.nekoshelf.launcher.ui.home.HomeActions
 import app.nekoshelf.launcher.ui.home.HomeScreen
 import app.nekoshelf.launcher.ui.home.HomeState
+import app.nekoshelf.launcher.ui.home.nextMiniPose
+import app.nekoshelf.launcher.ui.home.MINI_POSES
 import app.nekoshelf.launcher.ui.home.Overlay
 import app.nekoshelf.launcher.ui.theme.EinkTheme
 import kotlinx.coroutines.CompletableDeferred
@@ -195,6 +197,8 @@ class MainActivity : ComponentActivity(), HomeActions {
                 Log.i(TAG, "books in ${(booksAt - t0) / 1_000_000} ms")
                 val picture = pictureJob.await()
                 state.picture = picture
+                // The mini mascot changes pose with the picture: on a return home, not on a tab switch.
+                if (newPicture) state.miniPose = nextMiniPose(state.miniPose, MINI_POSES.size)
                 if (!fullRefresh) {
                     state.data = mangaPhase.await()
                     state.data = load.await()

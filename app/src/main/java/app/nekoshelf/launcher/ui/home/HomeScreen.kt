@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -75,6 +76,8 @@ sealed interface Overlay {
 class HomeState(initialTab: ShelfTab) {
     var data by mutableStateOf(HomeData.empty())
     var picture by mutableStateOf<File?>(null)
+    /** Index in [MINI_POSES]; changes with [picture] (see MainActivity.refresh). */
+    var miniPose by mutableIntStateOf(0)
     /** The time and battery the mascot reacts to; refreshed by the minute tick. */
     var now by mutableStateOf(LocalDateTime.now())
     var battery by mutableStateOf<BatteryState?>(null)
@@ -190,7 +193,7 @@ fun HomeScreen(state: HomeState, actions: HomeActions, backup: BackupActions) {
                     )
                 }
             }
-            ShelfTabs(state.tab, actions::selectTab, Modifier.padding(top = 6.dp))
+            ShelfTabs(state.tab, actions::selectTab, state.miniPose, Modifier.padding(top = 6.dp))
             val items = remember(data, state.tab) { ShelfBuilder.build(data.books, data.manga, state.tab, data.nowMs) }
             Shelf(
                 items = items,
