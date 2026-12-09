@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -257,7 +258,10 @@ internal fun ShelfCover(
             Text(
                 badgeText(badge),
                 style = serif(8.5f, bold = true), maxLines = 1, overflow = TextOverflow.Clip, softWrap = false,
+                // A badge wider than the cover (a long chapter count) may stick out into the gap
+                // between covers rather than lose digits.
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp)
+                    .wrapContentWidth(unbounded = true)
                     .clip(BadgeShape).background(Color.White).border(1.5.dp, Color.Black, BadgeShape)
                     .padding(horizontal = 5.dp),
             )
