@@ -113,10 +113,11 @@ class HomeLoader(
      * (KOReader: books, stats, covers) is handed to [onBooks] as soon as it is read — with the
      * previous load's manga data, or none yet ([HomeData.mangaLoaded] false) on the first load —
      * so a slow «Манга» provider (seconds on its cold start) never holds the books back. Then the
-     * manga phase is read from the bridge and the merged result returned. [onBooks] runs on the
+     * manga phase is read from the bridge and handed to [onManga], and only then are the covers of
+     * the remaining books extracted; the result with every cover is returned. [onBooks] runs on the
      * calling thread, inside the lock: keep it short.
      */
-    fun load(onBooks: (HomeData) -> Unit = {}): HomeData = synchronized(LOCK) {
+    fun load(onBooks: (HomeData) -> Unit = {}, onManga: (HomeData) -> Unit = {}): HomeData = synchronized(LOCK) {
         val t0 = SystemClock.elapsedRealtime()
         val books = readBooks()
         val t1 = SystemClock.elapsedRealtime()
@@ -127,6 +128,8 @@ class HomeLoader(
         }
         lastManga = manga
         val t2 = SystemClock.elapsedRealtime()
+        // «Манга» is shown before the covers are extracted: a first start can take a while there.
+        onManga(merge(books, manga))
         // Every book is a cover on the shelf: extract the ones not cached yet (slow only the first time).
         val all = books.copy(covers = allCovers(books))
         val t3 = SystemClock.elapsedRealtime()

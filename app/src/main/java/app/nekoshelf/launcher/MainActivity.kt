@@ -173,11 +173,14 @@ class MainActivity : ComponentActivity(), HomeActions {
                 // runs while Coil decodes the picture (≈2 s for a big JPEG on a cold start). The load
                 // hands over the books phase first, so a slow «Манга» never holds the books back.
                 val booksPhase = CompletableDeferred<HomeData>()
+                // Books + «Манга», before the remaining covers are extracted (the load's result).
+                val mangaPhase = CompletableDeferred<HomeData>()
                 val load = async(Dispatchers.IO) {
                     try {
-                        loader.load(onBooks = { booksPhase.complete(it) })
+                        loader.load(onBooks = { booksPhase.complete(it) }, onManga = { mangaPhase.complete(it) })
                     } catch (e: Throwable) {
                         booksPhase.completeExceptionally(e)
+                        mangaPhase.completeExceptionally(e)
                         throw e
                     }
                 }
@@ -193,6 +196,7 @@ class MainActivity : ComponentActivity(), HomeActions {
                 val picture = pictureJob.await()
                 state.picture = picture
                 if (!fullRefresh) {
+                    state.data = mangaPhase.await()
                     state.data = load.await()
                     return@run
                 }
@@ -203,16 +207,18 @@ class MainActivity : ComponentActivity(), HomeActions {
                 // Give «Манга» up to MANGA_WAIT_MS after the books phase to land in the same refreshed
                 // frame (a warm provider answers in 0.25–0.5 s); a cold one merges later, unflashed.
                 val waitLeft = MANGA_WAIT_MS - (System.nanoTime() - booksAt) / 1_000_000
-                val full = if (load.isCompleted) load.await() else if (waitLeft > 0) withTimeoutOrNull(waitLeft) { load.await() } else null
+                val full = if (mangaPhase.isCompleted) mangaPhase.await() else if (waitLeft > 0) withTimeoutOrNull(waitLeft) { mangaPhase.await() } else null
                 if (full != null) state.data = full
                 awaitFrameDrawn()
                 awaitFrameDrawn()
                 Log.i(TAG, "home ready in ${(System.nanoTime() - t0) / 1_000_000} ms (picture settled: $inTime, manga: ${full != null}); full refresh")
                 flash()
                 if (full == null) {
-                    state.data = load.await()
+                    state.data = mangaPhase.await()
                     Log.i(TAG, "manga merged in ${(System.nanoTime() - t0) / 1_000_000} ms (after the full refresh)")
                 }
+                // Then the covers of books not cached yet (only a first start waits here).
+                state.data = load.await()
             }
             if (!ok && fullRefresh && drawn && !flashed) {
                 awaitFrameDrawn()

@@ -72,8 +72,19 @@ class HomeLoaderTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val (root, book) = rootWithUnopenedCoveredBook()
         var booksPhase: HomeData? = null
-        val result = HomeLoader(context, root).load { booksPhase = it }
+        val result = HomeLoader(context, root).load(onBooks = { booksPhase = it })
         assertNull(booksPhase!!.bookCovers[book])
+        assertNotNull(result.bookCovers[book])
+    }
+
+    @Test
+    fun mangaIsPublishedBeforeCoverExtraction() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val (root, book) = rootWithUnopenedCoveredBook()
+        var mangaPhase: HomeData? = null
+        val result = HomeLoader(context, root).load(onManga = { mangaPhase = it })
+        assertTrue(mangaPhase!!.mangaLoaded)
+        assertNull(mangaPhase!!.bookCovers[book])
         assertNotNull(result.bookCovers[book])
     }
 
@@ -83,7 +94,7 @@ class HomeLoaderTest {
         val (root, book) = rootWithUnopenedCoveredBook()
         HomeLoader(context, root).load()
         var booksPhase: HomeData? = null
-        HomeLoader(context, root).load { booksPhase = it }
+        HomeLoader(context, root).load(onBooks = { booksPhase = it })
         assertNotNull(booksPhase!!.bookCovers[book])
     }
 

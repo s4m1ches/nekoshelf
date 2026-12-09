@@ -146,4 +146,19 @@ class CoverExtractorTest {
         e.setLastModified(mtime)
         assertEquals(made.path, ex.cached(e, 100)?.path)
     }
+
+    @Test fun aMissIsRememberedOnDiskAcrossInstances() {
+        val noImages = epub("h.epub", opf("""<item id="t" href="t.xhtml" media-type="application/xhtml+xml"/>"""), emptyMap())
+        val cache = tmp.newFolder("cache")
+        assertNull(CoverExtractor(cache).cover(noImages, 100))
+        val mtime = noImages.lastModified()
+        // Same path and mtime, now with a cover: a new process must not open the book again.
+        zip(noImages, mapOf(
+            "META-INF/container.xml" to container.toByteArray(),
+            "OEBPS/content.opf" to opf("""<item id="i" href="p.png" media-type="image/png" properties="cover-image"/>""").toByteArray(),
+            "OEBPS/p.png" to png(20, 30),
+        ))
+        noImages.setLastModified(mtime)
+        assertNull(CoverExtractor(cache).cover(noImages, 100))
+    }
 }

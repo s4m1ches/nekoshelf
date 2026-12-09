@@ -32,8 +32,11 @@ class CoverExtractor(private val cacheDir: File) {
             if (maxHeightPx <= 0) return null
             val out = outFile(book, maxHeightPx)
             if (out.isFile && out.length() > 0) return out
-            val bytes = rawCover(book) ?: return null
-            val bmp = decode(bytes, maxHeightPx) ?: return null
+            // A book without a usable cover is opened once, not again after every process start.
+            val miss = File(cacheDir, out.name.removeSuffix(".png") + ".none")
+            if (miss.isFile) return null
+            val bytes = rawCover(book) ?: return remember(miss)
+            val bmp = decode(bytes, maxHeightPx) ?: return remember(miss)
             cacheDir.mkdirs()
             val tmp = File(cacheDir, out.name + ".tmp")
             try {
@@ -48,6 +51,16 @@ class CoverExtractor(private val cacheDir: File) {
         } catch (_: OutOfMemoryError) {
             null
         }
+    }
+
+    /** Leaves a marker that [miss]'s book has no cover; null for the caller to return. */
+    private fun remember(miss: File): File? {
+        try {
+            cacheDir.mkdirs()
+            miss.createNewFile()
+        } catch (_: Exception) {
+        }
+        return null
     }
 
     private fun key(book: File): String {
