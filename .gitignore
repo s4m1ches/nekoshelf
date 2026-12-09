@@ -10,3 +10,6 @@ keystore.properties
 *.iml
 
 docs/superpowers/
+
+# Gemini sources for the mascot (large); the trimmed PNGs live in res/drawable-xhdpi
+Maskot/
