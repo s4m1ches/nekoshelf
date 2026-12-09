@@ -14,5 +14,6 @@ class BookVolumeTest {
 
     @Test fun aSeriesIsWiderThanABook() = assertTrue(bookExtent(56f, 52f, true) > bookExtent(56f, 52f, false))
 
-    @Test fun extentCoversEdgeAndShadow() = assertEquals(56f + 52f + PAGE_EDGE + WALL_SHADOW, bookExtent(56f, 52f, false), 0.01f)
+    /** No shadows (the owner found them dirty): a book ends at its page block. */
+    @Test fun extentIsTheCoverAndItsPageBlock() = assertEquals(56f + 52f + PAGE_EDGE, bookExtent(56f, 52f, false), 0.01f)
 }

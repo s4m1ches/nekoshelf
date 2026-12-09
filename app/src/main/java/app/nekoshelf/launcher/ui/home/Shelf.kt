@@ -82,8 +82,12 @@ private const val INSIDE_L = 45f
 private const val INSIDE_R = 467f
 private const val INSIDE_T = 37f
 private const val INSIDE_B = 219f
-/** Where each shelf's covers stand (the top of its plank). */
-private val SHELF_BOTTOMS = listOf(120f, 219f)
+/**
+ * Where each shelf's covers stand: on the plank's top face, a little behind its front edge
+ * (planks: top 120 / front edge 134, top 219 / front edge 239.5), so they stand on the shelf
+ * instead of hanging on the back wall. The covers are drawn over the frame for that.
+ */
+private val SHELF_BOTTOMS = listOf(130f, 233f)
 private const val COVER_W = 52f
 private const val COVER_H = 72f
 private const val ROW_L = 56f
@@ -179,6 +183,11 @@ fun Shelf(
                     ShelfPicture(picture, d(INSIDE_R - INSIDE_L), d(INSIDE_B - INSIDE_T), onPictureSettled, insideMod)
                     Box(insideMod.background(Color.White.copy(alpha = PICTURE_VEIL)))
                 }
+                // The frame under the covers: they stand on its planks.
+                Image(
+                    painterResource(R.drawable.shelf_frame), contentDescription = null,
+                    contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize(),
+                )
                 if (items.isEmpty()) {
                     Box(insideMod, contentAlignment = Alignment.Center) {
                         Text(
@@ -200,10 +209,6 @@ fun Shelf(
                         }
                     }
                 }
-                Image(
-                    painterResource(R.drawable.shelf_frame), contentDescription = null,
-                    contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize(),
-                )
             }
             Spacer(Modifier.weight(1f))
             Pager(nav, Modifier.height(PAGER), onLongPress = onFullRefresh)
