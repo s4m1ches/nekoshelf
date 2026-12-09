@@ -132,9 +132,10 @@ fun ShelfTabs(tab: ShelfTab, onTab: (ShelfTab) -> Unit, miniPose: Int, modifier:
             painterResource(R.drawable.ears_tab), contentDescription = null,
             modifier = Modifier.offset(x = TABS_START + (TAB_W + TAB_GAP) * index + (TAB_W - 46.dp) / 2).size(46.dp, EARS_H),
         )
+        val mini = MINI_POSES[miniPose.coerceIn(0, MINI_POSES.lastIndex)]
         Image(
-            painterResource(MINI_POSES[miniPose.coerceIn(0, MINI_POSES.lastIndex)]), contentDescription = null,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 44.dp).offset(y = 5.dp).size(72.dp, 38.5.dp),
+            painterResource(mini.res), contentDescription = null,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 44.dp).offset(y = 5.dp + mini.sink).size(mini.width, mini.height),
         )
     }
 }

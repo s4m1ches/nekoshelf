@@ -27,4 +27,8 @@ class MiniPoseTest {
         repeat(200) { p = nextMiniPose(p, 4, r); seen += p }
         assertEquals(setOf(0, 1, 2, 3), seen)
     }
+
+    @Test fun allPosesExist() = assertEquals(4, MINI_POSES.map { it.res }.toSet().size)
+
+    @Test fun everyPoseSitsOnTheRoof() = MINI_POSES.forEach { assertTrue(it.sink < it.height) }
 }
