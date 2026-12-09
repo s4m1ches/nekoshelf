@@ -131,7 +131,7 @@ internal fun ChartsCard(o: YearOverview, year: Int, today: LocalDate, decor: Str
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(7f).fillMaxHeight()) {
-            Text(stringResource(R.string.stats_by_weekday), style = serif(13f, bold = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(if (current) R.string.stats_by_weekday_recent else R.string.stats_by_weekday), style = serif(13f, bold = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Bars(
                 stacks = o.weekdays.map { it.bookSeconds to it.mangaSeconds },
                 tops = o.weekdays.map { w ->

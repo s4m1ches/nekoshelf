@@ -140,6 +140,7 @@
     <string name="stats_tile_best">рекорд подряд</string>
     <string name="stats_by_month">По месяцам, ч</string>
     <string name="stats_by_weekday">По дням недели, мин</string>
+    <string name="stats_by_weekday_recent">За 4 недели, мин</string>
     <string name="stats_legend_books">книги</string>
     <string name="stats_legend_manga">манга</string>
     <string name="stats_under_hour">&lt;1</string>

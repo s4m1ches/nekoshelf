@@ -86,7 +86,8 @@ data class Split(val bookSeconds: Long, val mangaSeconds: Long)
 
 /**
  * A year at a glance, books and manga together. [currentStreak] is 0 unless the year is the
- * current one; [weekdays] are average seconds per weekday, Monday first.
+ * current one; [weekdays] are average seconds per weekday, Monday first (the last four weeks for
+ * the current year, see [StatsCalc.overview]).
  */
 data class YearOverview(
     val seconds: Long,

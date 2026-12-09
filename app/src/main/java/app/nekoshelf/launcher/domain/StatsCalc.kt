@@ -5,6 +5,9 @@ import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 
 object StatsCalc {
+    /** The current year's weekday chart covers the last four weeks: older reading would blur today's habits. */
+    const val RECENT_DAYS = 28
+
     fun summary(days: List<DayStat>, today: LocalDate): StatsSummary {
         val t = days.filter { it.day == today }
         return StatsSummary(
@@ -60,8 +63,9 @@ object StatsCalc {
      * [YearOverview] of [year]. A reading day has more than zero seconds of books or manga. The
      * current streak counts back from [today] (from yesterday while today has nothing yet) and may
      * reach into the previous year; the best streak counts only days inside [year]. Weekday
-     * averages divide by how many of that weekday fall between the year's first reading day and
-     * [today] (or 31 December for a past year), books and manga apart.
+     * averages, books and manga apart, cover the last [RECENT_DAYS] days up to [today] for the
+     * current year (four of each weekday, possibly reaching into the previous year), and a past
+     * year from its first reading day to 31 December.
      */
     fun overview(books: List<DayStat>, manga: List<DayStat>, year: Int, today: LocalDate): YearOverview {
         val all = HashMap<LocalDate, Long>()
@@ -94,8 +98,11 @@ object StatsCalc {
         }
 
         val weekdays = MutableList(7) { Split(0L, 0L) }
-        val first = inYear.firstOrNull()
-        val last = minOf(today, LocalDate.of(year, 12, 31))
+        val (first, last) = if (year == today.year) {
+            today.minusDays(RECENT_DAYS - 1L) to today
+        } else {
+            inYear.firstOrNull() to LocalDate.of(year, 12, 31)
+        }
         if (first != null && !first.isAfter(last)) {
             val bookSum = LongArray(7)
             val allSum = LongArray(7)
