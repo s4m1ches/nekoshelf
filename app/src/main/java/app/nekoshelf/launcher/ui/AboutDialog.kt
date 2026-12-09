@@ -27,7 +27,6 @@ import app.nekoshelf.launcher.ui.home.inkFrame
 import app.nekoshelf.launcher.ui.home.FrameKind
 import app.nekoshelf.launcher.ui.home.Grey
 import app.nekoshelf.launcher.ui.home.ScreenPadding
-import app.nekoshelf.launcher.ui.home.outlinedCard
 import app.nekoshelf.launcher.ui.home.serif
 import app.nekoshelf.launcher.ui.home.swipes
 

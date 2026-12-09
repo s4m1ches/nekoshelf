@@ -26,8 +26,8 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -79,7 +79,7 @@ class ShelfNav {
 private const val FRAME_W = 512f
 private const val FRAME_H = 257f
 private const val INSIDE_L = 45f
-private const val INSIDE_R = 467f
+internal const val INSIDE_R = 467f
 private const val INSIDE_T = 37f
 private const val INSIDE_B = 219f
 /**
@@ -88,10 +88,10 @@ private const val INSIDE_B = 219f
  * instead of hanging on the back wall. The covers are drawn over the frame for that.
  */
 private val SHELF_BOTTOMS = listOf(130f, 233f)
-private const val COVER_W = 52f
-private const val COVER_H = 72f
-private const val ROW_L = 56f
-private const val COVER_GAP = 35f
+internal const val BOOK_W = 52f
+internal const val BOOK_H = 72f
+internal const val ROW_L = 56f
+internal const val COVER_GAP = 35f
 /** White veil over the picture inside the bookcase, so covers and badges stay legible. */
 private const val PICTURE_VEIL = 0.55f
 
@@ -200,11 +200,11 @@ fun Shelf(
                     page.forEachIndexed { r, row ->
                         val bottom = SHELF_BOTTOMS.getOrElse(r) { SHELF_BOTTOMS.last() }
                         Row(
-                            Modifier.offset(d(ROW_L), d(bottom - COVER_H)),
+                            Modifier.offset(d(ROW_L), d(bottom - BOOK_H)),
                             horizontalArrangement = Arrangement.spacedBy(d(COVER_GAP)),
                         ) {
                             row.forEach { item ->
-                                ShelfCover(item, d(COVER_W), d(COVER_H), bookCovers, mangaCovers, onBook, onManga, onSeries, volumeK = k)
+                                ShelfCover(item, d(BOOK_W), d(BOOK_H), bookCovers, mangaCovers, onBook, onManga, onSeries, volumeK = k)
                             }
                         }
                     }

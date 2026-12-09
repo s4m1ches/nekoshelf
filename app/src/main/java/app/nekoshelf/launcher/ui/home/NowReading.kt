@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
@@ -46,6 +45,10 @@ import java.io.File
 import kotlin.math.roundToInt
 
 private val CoverShape = androidx.compose.foundation.shape.RoundedCornerShape(2.dp)
+/** «Продолжить чтение»: tall enough for the button frame's corners (see InkFrameFitTest). */
+internal val CONTINUE_H = 34.dp
+/** The «Сейчас читаю» label on the card's top edge. */
+internal val LABEL_H = 18.dp
 private val COVER_W = 50.dp
 private val COVER_H = 72.dp
 /** Room above the card for the drawn ears and the label riding on the card's top edge. */
@@ -98,7 +101,7 @@ fun NowReading(
                         }
                     }
                     Box(
-                        Modifier.fillMaxWidth().height(33.dp).inkFrame(FrameKind.BUTTON)
+                        Modifier.fillMaxWidth().height(CONTINUE_H).inkFrame(FrameKind.BUTTON)
                             .clickable(role = Role.Button) { onBook(book) },
                         contentAlignment = Alignment.Center,
                     ) {
@@ -110,14 +113,17 @@ fun NowReading(
         }
         // The label on the card's top edge, ears peeking from behind its ends.
         Box(Modifier.align(Alignment.TopCenter)) {
-            Text(
-                stringResource(R.string.now_reading).uppercase(),
-                style = serif(12f, bold = true).copy(letterSpacing = 1.sp),
-                textAlign = TextAlign.Center, maxLines = 1,
-                modifier = Modifier.padding(top = 19.dp).widthIn(min = 150.dp)
-                    .inkFrame(FrameKind.CARD)
-                    .padding(horizontal = 14.dp, vertical = 2.dp),
-            )
+            Box(
+                Modifier.padding(top = 19.dp).widthIn(min = 150.dp).height(LABEL_H)
+                    .inkFrame(FrameKind.LABEL).padding(horizontal = 14.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    stringResource(R.string.now_reading).uppercase(),
+                    style = serif(12f, bold = true).copy(letterSpacing = 1.sp),
+                    textAlign = TextAlign.Center, maxLines = 1,
+                )
+            }
             Image(
                 painterResource(R.drawable.ears_label), contentDescription = null,
                 modifier = Modifier.align(Alignment.TopStart).padding(start = 7.dp).size(27.dp, 22.dp),

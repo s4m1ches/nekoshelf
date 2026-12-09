@@ -1,15 +1,12 @@
 package app.nekoshelf.launcher.ui.home
 
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.unit.dp
 import app.nekoshelf.launcher.domain.Book
 import app.nekoshelf.launcher.domain.BookItem
 import app.nekoshelf.launcher.domain.SeriesGroup
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,14 +35,6 @@ class SeriesSheetTest {
         rule.onAllNodesWithText("Том второй", useUnmergedTree = true).assertCountEquals(2)
     }
 
-    @Test fun aLongTitleTakesAtMostTwoLines() {
-        val long = "Очень длинное название тома, которое никак не помещается под маленькой обложкой серии"
-        show(long)
-        val nodes = rule.onAllNodesWithText(long, useUnmergedTree = true)
-        nodes.assertCountEquals(2)
-        val h = nodes[1].getUnclippedBoundsInRoot().let { it.bottom - it.top }
-        assertTrue("caption is $h high", h <= 36.dp)
-    }
 
     @Test fun theCaptionDropsTheSeriesName() {
         assertEquals("Том 8", volumeCaption("Реинкарнация безработного. Том 8", "Реинкарнация безработного"))

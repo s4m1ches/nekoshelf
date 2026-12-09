@@ -39,7 +39,6 @@ import app.nekoshelf.launcher.ui.home.Pager
 import app.nekoshelf.launcher.ui.home.ScreenPadding
 import app.nekoshelf.launcher.ui.home.ShelfNav
 import app.nekoshelf.launcher.ui.home.noTapAfterSlop
-import app.nekoshelf.launcher.ui.home.outlinedCard
 import app.nekoshelf.launcher.ui.home.plainCard
 import app.nekoshelf.launcher.ui.home.serif
 import app.nekoshelf.launcher.ui.home.swipes
