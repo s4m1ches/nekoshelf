@@ -65,21 +65,16 @@ fun moodLine(m: Mood, streak: Int): String = when (m) {
 fun SpeechBubble(title: String, subtitle: String?, tailX: Dp, modifier: Modifier = Modifier, titleSize: Float = 14f) {
     Column(modifier) {
         Column(
-            Modifier.fillMaxWidth().clip(BubbleShape).background(Color.White).border(BUBBLE_BORDER, Color.Black, BubbleShape)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
+            Modifier.fillMaxWidth().inkFrame(FrameKind.BUBBLE).padding(horizontal = 12.dp, vertical = 6.dp),
         ) {
             Text(title, style = serif(titleSize, bold = true), maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) Text(subtitle, style = serif(11f), maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        Canvas(Modifier.offset(x = tailX, y = -BUBBLE_BORDER).size(20.dp, 14.dp)) {
-            val path = Path().apply {
-                moveTo(0f, 0f); lineTo(size.width * 0.55f, size.height); lineTo(size.width, 0f)
-            }
-            drawPath(path, Color.White)
-            drawPath(path, Color.Black, style = Stroke(width = BUBBLE_BORDER.toPx(), join = StrokeJoin.Round))
-            // Open the tail into the bubble: cover the bubble's border between the tail's sides.
-            drawRect(Color.White, Offset(BUBBLE_BORDER.toPx(), 0f), androidx.compose.ui.geometry.Size(size.width - 2 * BUBBLE_BORDER.toPx(), BUBBLE_BORDER.toPx()))
-        }
+        // The tail's white top covers the bubble's line between its sides.
+        Image(
+            painterResource(R.drawable.bubble_tail), contentDescription = null,
+            modifier = Modifier.offset(x = tailX, y = -BUBBLE_BORDER).size(20.dp, 14.dp),
+        )
     }
 }
 

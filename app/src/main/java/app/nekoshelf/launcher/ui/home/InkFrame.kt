@@ -27,6 +27,10 @@ import kotlin.math.roundToInt
  */
 enum class FrameKind(@DrawableRes val res: Int, val cornerPx: Int, val tilePx: Int, val innerRadius: Dp) {
     CARD(R.drawable.frame_card, 32, 16, 12.dp),
+    /** Thicker, with its drop shadow (bottom right) in the texture. */
+    BUTTON(R.drawable.frame_button, 32, 16, 9.dp),
+    /** The speech bubble; its tail is a separate picture, `bubble_tail`. */
+    BUBBLE(R.drawable.bubble, 36, 16, 16.dp),
 }
 
 /** (offset, width) of the tiles along a side of [length] px, [tile] px each, the last one cut. */

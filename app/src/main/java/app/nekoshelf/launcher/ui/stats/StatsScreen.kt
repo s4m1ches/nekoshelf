@@ -35,6 +35,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.nekoshelf.launcher.R
+import app.nekoshelf.launcher.ui.home.inkFrame
+import app.nekoshelf.launcher.ui.home.FrameKind
 import app.nekoshelf.launcher.data.HomeData
 import app.nekoshelf.launcher.domain.DayStat
 import app.nekoshelf.launcher.domain.StatsCalc
@@ -55,7 +57,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 
 private val LABEL_W = 24.dp
 private val ArrowShape = RoundedCornerShape(8.dp)
-private val CloseShape = RoundedCornerShape(9.dp)
 private val GAP = 1.dp
 /** Rows are taller than columns (53 columns leave the grid short on a portrait screen). */
 private const val ROW_RATIO = 1.5f
@@ -98,10 +99,8 @@ fun StatsScreen(data: HomeData, nav: ShelfNav, mood: Mood, streak: Int, onDismis
             )
             YearPager(year, index > 0, index < years.size - 1, { nav.prev() }, { nav.next() })
             Box(
-                Modifier.padding(start = 8.dp, bottom = 3.dp).drawBehind {
-                    drawRoundRect(Color.Black, Offset(0f, 3.dp.toPx()), this.size, CornerRadius(9.dp.toPx()))
-                }.clip(CloseShape).background(Color.White).border(2.5.dp, Color.Black, CloseShape)
-                    .clickable(role = Role.Button, onClick = onDismiss).padding(horizontal = 12.dp, vertical = 5.dp),
+                Modifier.padding(start = 8.dp).inkFrame(FrameKind.BUTTON)
+                    .clickable(role = Role.Button, onClick = onDismiss).padding(start = 12.dp, end = 14.dp, top = 5.dp, bottom = 8.dp),
             ) {
                 Text(stringResource(R.string.close), style = serif(14f, bold = true))
             }

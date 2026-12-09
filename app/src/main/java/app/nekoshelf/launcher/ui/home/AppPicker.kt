@@ -47,7 +47,7 @@ fun AppPicker(title: String, apps: List<AppEntry>, onPick: (AppEntry) -> Unit, o
         Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = serif(20f, bold = true), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Box(
-                Modifier.outlinedCard().clickable(role = Role.Button, onClick = onDismiss).padding(horizontal = 14.dp, vertical = 6.dp),
+                Modifier.inkFrame(FrameKind.BUTTON).clickable(role = Role.Button, onClick = onDismiss).padding(start = 14.dp, end = 16.dp, top = 6.dp, bottom = 9.dp),
             ) { Text(stringResource(R.string.close), style = serif(15f, bold = true)) }
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {

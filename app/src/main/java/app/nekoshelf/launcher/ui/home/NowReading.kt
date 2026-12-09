@@ -46,8 +46,6 @@ import java.io.File
 import kotlin.math.roundToInt
 
 private val CoverShape = androidx.compose.foundation.shape.RoundedCornerShape(2.dp)
-private val LabelShape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
-private val ButtonShape = androidx.compose.foundation.shape.RoundedCornerShape(9.dp)
 private val COVER_W = 50.dp
 private val COVER_H = 72.dp
 /** Room above the card for the drawn ears and the label riding on the card's top edge. */
@@ -100,18 +98,12 @@ fun NowReading(
                         }
                     }
                     Box(
-                        Modifier.fillMaxWidth().height(33.dp)
-                            .drawBehindShadow()
+                        Modifier.fillMaxWidth().height(33.dp).inkFrame(FrameKind.BUTTON)
                             .clickable(role = Role.Button) { onBook(book) },
-                        contentAlignment = Alignment.TopCenter,
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Box(
-                            Modifier.fillMaxWidth().height(30.dp).clip(ButtonShape).background(Color.White)
-                                .border(2.5.dp, Color.Black, ButtonShape),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(stringResource(R.string.continue_reading), style = serif(12f, bold = true), maxLines = 1)
-                        }
+                        // The shadow takes the texture's bottom: lift the text to the face's middle.
+                        Text(stringResource(R.string.continue_reading), style = serif(12f, bold = true), maxLines = 1, modifier = Modifier.padding(bottom = 3.dp))
                     }
                 }
             }
@@ -123,7 +115,7 @@ fun NowReading(
                 style = serif(12f, bold = true).copy(letterSpacing = 1.sp),
                 textAlign = TextAlign.Center, maxLines = 1,
                 modifier = Modifier.padding(top = 19.dp).widthIn(min = 150.dp)
-                    .clip(LabelShape).background(Color.White).border(2.5.dp, Color.Black, LabelShape)
+                    .inkFrame(FrameKind.CARD)
                     .padding(horizontal = 14.dp, vertical = 2.dp),
             )
             Image(
@@ -136,12 +128,6 @@ fun NowReading(
             )
         }
     }
-}
-
-/** A 3 dp black shadow under the button, like a pressed-in manga panel. */
-private fun Modifier.drawBehindShadow(): Modifier = drawBehind {
-    val r = 9.dp.toPx()
-    drawRoundRect(Color.Black, topLeft = androidx.compose.ui.geometry.Offset(0f, 3.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width, 30.dp.toPx()), cornerRadius = androidx.compose.ui.geometry.CornerRadius(r))
 }
 
 @Composable

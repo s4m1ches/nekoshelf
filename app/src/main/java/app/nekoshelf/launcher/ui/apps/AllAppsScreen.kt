@@ -29,6 +29,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.nekoshelf.launcher.R
+import app.nekoshelf.launcher.ui.home.inkFrame
+import app.nekoshelf.launcher.ui.home.FrameKind
 import app.nekoshelf.launcher.apps.AppEntry
 import app.nekoshelf.launcher.domain.gridPages
 import app.nekoshelf.launcher.ui.home.AppIcon
@@ -72,11 +74,11 @@ fun AllAppsScreen(
                 stringResource(R.string.all_apps), style = serif(20f, bold = true),
                 modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            Box(Modifier.outlinedCard().clickable(role = Role.Button, onClick = onBackup).padding(horizontal = 14.dp, vertical = 6.dp)) {
+            Box(Modifier.inkFrame(FrameKind.BUTTON).clickable(role = Role.Button, onClick = onBackup).padding(start = 14.dp, end = 16.dp, top = 6.dp, bottom = 9.dp)) {
                 Text(stringResource(R.string.backup_button), style = serif(15f, bold = true))
             }
             Spacer(Modifier.width(12.dp))
-            Box(Modifier.outlinedCard().clickable(role = Role.Button, onClick = onDismiss).padding(horizontal = 14.dp, vertical = 6.dp)) {
+            Box(Modifier.inkFrame(FrameKind.BUTTON).clickable(role = Role.Button, onClick = onDismiss).padding(start = 14.dp, end = 16.dp, top = 6.dp, bottom = 9.dp)) {
                 Text(stringResource(R.string.close), style = serif(15f, bold = true))
             }
         }

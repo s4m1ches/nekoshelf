@@ -97,11 +97,10 @@ private val TAB_GAP = 6.dp
 private val TABS_START = 52.dp
 private val EARS_H = 17.dp
 private val PAGER = 28.dp
-private val TabShape = RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)
 private val BadgeShape = RoundedCornerShape(8.dp)
 
 /**
- * «Книги / Манга / Всё» as folder tabs standing on the bookcase's top, drawn ears over the
+ * «Книги / Манга / Всё» as wooden plaques (pictures, dark for the selected one) standing on the bookcase's top, drawn ears over the
  * selected one, and the small mascot in [miniPose] (index in [MINI_POSES]) on the top at the right. Drawn above the shelf
  * (zIndex) so the mascot overlaps the bookcase's top edge.
  */
@@ -117,12 +116,13 @@ fun ShelfTabs(tab: ShelfTab, onTab: (ShelfTab) -> Unit, miniPose: Int, modifier:
             tabs.forEach { (t, label) ->
                 val selected = t == tab
                 Box(
-                    Modifier.size(TAB_W, TAB_H).clip(TabShape)
-                        .background(if (selected) Color.Black else Color.White)
-                        .then(if (selected) Modifier else Modifier.border(2.5.dp, Color.Black, TabShape))
-                        .noTapAfterSlop().clickable(role = Role.Tab) { if (!selected) onTab(t) },
+                    Modifier.size(TAB_W, TAB_H).noTapAfterSlop().clickable(role = Role.Tab) { if (!selected) onTab(t) },
                     contentAlignment = Alignment.Center,
                 ) {
+                    Image(
+                        painterResource(if (selected) R.drawable.tab_active else R.drawable.tab_idle), contentDescription = null,
+                        contentScale = ContentScale.FillBounds, modifier = Modifier.matchParentSize(),
+                    )
                     Text(stringResource(label), style = serif(14f, bold = true, color = if (selected) Color.White else Color.Black))
                 }
             }

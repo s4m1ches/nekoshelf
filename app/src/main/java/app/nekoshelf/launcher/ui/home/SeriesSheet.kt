@@ -61,7 +61,7 @@ fun SeriesSheet(group: SeriesGroup, covers: Map<File, File>, nav: ShelfNav, onBo
                 group.name, style = serif(20f, bold = true), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            Box(Modifier.outlinedCard().clickable(role = Role.Button, onClick = onDismiss).padding(horizontal = 14.dp, vertical = 6.dp)) {
+            Box(Modifier.inkFrame(FrameKind.BUTTON).clickable(role = Role.Button, onClick = onDismiss).padding(start = 14.dp, end = 16.dp, top = 6.dp, bottom = 9.dp)) {
                 Text(stringResource(R.string.close), style = serif(15f, bold = true))
             }
         }
