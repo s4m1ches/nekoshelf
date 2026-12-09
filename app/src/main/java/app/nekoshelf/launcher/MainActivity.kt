@@ -33,6 +33,7 @@ import app.nekoshelf.launcher.device.StorageAccess
 import app.nekoshelf.launcher.device.Toggles
 import app.nekoshelf.launcher.domain.Book
 import app.nekoshelf.launcher.domain.DecorSpot
+import app.nekoshelf.launcher.domain.SeriesGroup
 import app.nekoshelf.launcher.domain.Manga
 import app.nekoshelf.launcher.domain.RefreshGuard
 import app.nekoshelf.launcher.domain.ShelfTab
@@ -397,6 +398,11 @@ class MainActivity : ComponentActivity(), HomeActions {
         lifecycleScope.launch { state.dock = withContext(Dispatchers.IO) { apps.dockSlots() } }
     }
 
+    override fun showSeries(group: SeriesGroup) {
+        state.seriesNav.page = 0
+        state.overlay = Overlay.Series(group)
+    }
+
     override fun closeOverlay() {
         state.overlay = null
     }
@@ -409,6 +415,7 @@ class MainActivity : ComponentActivity(), HomeActions {
             null -> state.nav
             Overlay.AllApps -> state.appsNav
             Overlay.Stats -> state.statsNav
+            is Overlay.Series -> state.seriesNav
             else -> null
         }
         if (nav != null) {

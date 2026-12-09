@@ -33,6 +33,7 @@ import app.nekoshelf.launcher.device.Toggles
 import app.nekoshelf.launcher.domain.Book
 import app.nekoshelf.launcher.domain.DecorSpot
 import app.nekoshelf.launcher.domain.Manga
+import app.nekoshelf.launcher.domain.SeriesGroup
 import app.nekoshelf.launcher.domain.ShelfBuilder
 import app.nekoshelf.launcher.domain.ShelfTab
 import app.nekoshelf.launcher.ui.AboutDialog
@@ -52,6 +53,7 @@ sealed interface Overlay {
     data object About : Overlay
     data object Backup : Overlay
     data class DockPick(val index: Int) : Overlay
+    data class Series(val group: SeriesGroup) : Overlay
 }
 
 /** Observable home-screen state, owned by the activity (which refreshes it in onStart). */
@@ -67,6 +69,8 @@ class HomeState(initialTab: ShelfTab) {
     var overlay by mutableStateOf<Overlay?>(null)
     val nav = ShelfNav()
     val appsNav = ShelfNav()
+    /** Pages the open series' volumes. */
+    val seriesNav = ShelfNav()
     /** Pages the stats screen's years (page 0 = the oldest year). */
     val statsNav = ShelfNav()
     /** The stored backup status; null until first read (then the backup screen draws blank). */
@@ -92,6 +96,7 @@ interface HomeActions {
     fun showStats()
     fun showAbout()
     fun showBackup()
+    fun showSeries(group: SeriesGroup)
     fun pickDock(index: Int)
     fun setDock(index: Int, app: AppEntry)
     fun closeOverlay()
@@ -109,11 +114,11 @@ fun HomeScreen(state: HomeState, toggles: Toggles, actions: HomeActions, backup:
     Box(Modifier.fillMaxSize().background(Color.White)) {
         Column(Modifier.fillMaxSize().swipes(onUp = actions::showAllApps)) {
             Header(
-                picture = state.picture,
+                picture = null,
                 decors = state.decors,
                 toggles = toggles,
                 onRefresh = actions::fullRefresh,
-                onPictureSettled = actions::pictureSettled,
+                onPictureSettled = {},
                 onAbout = actions::showAbout,
                 onTick = actions::clockTick,
                 backupFailing = state.backupFailing,
@@ -154,6 +159,7 @@ fun HomeScreen(state: HomeState, toggles: Toggles, actions: HomeActions, backup:
                 items = items,
                 bookCovers = data.bookCovers,
                 mangaCovers = data.mangaCovers,
+                picture = state.picture,
                 nav = state.nav,
                 emptyText = when {
                     !data.loaded -> ""
@@ -164,7 +170,10 @@ fun HomeScreen(state: HomeState, toggles: Toggles, actions: HomeActions, backup:
                 },
                 onBook = actions::openBook,
                 onManga = actions::openManga,
-                modifier = Modifier.weight(1f).padding(top = 6.dp),
+                onSeries = actions::showSeries,
+                onFullRefresh = actions::fullRefresh,
+                onPictureSettled = actions::pictureSettled,
+                modifier = Modifier.weight(1f),
             )
             Dock(state.dock, actions::openApp, actions::pickDock)
         }
@@ -214,6 +223,13 @@ fun HomeScreen(state: HomeState, toggles: Toggles, actions: HomeActions, backup:
                     )
                 }
             }
+            is Overlay.Series -> SeriesSheet(
+                group = o.group,
+                covers = data.bookCovers,
+                nav = state.seriesNav,
+                onBook = actions::openBook,
+                onDismiss = actions::closeOverlay,
+            )
             is Overlay.DockPick -> AppPicker(
                 title = stringResource(R.string.dock_pick),
                 apps = state.allApps,

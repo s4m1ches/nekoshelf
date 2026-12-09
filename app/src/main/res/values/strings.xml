@@ -39,6 +39,13 @@
     <string name="pager">%1$d / %2$d</string>
     <string name="pager_prev">Предыдущая страница</string>
     <string name="pager_next">Следующая страница</string>
+    <string name="badge_percent">%d%%</string>
+    <string name="badge_chapter">гл. %1$d/%2$d</string>
+    <string name="badge_volume">т. %1$d/%2$d</string>
+    <string name="badge_new_chapters">+%d гл.</string>
+    <string name="badge_new">новое</string>
+    <string name="badge_done" formatted="false">100%</string>
+    <string name="badge_caught_up">всё</string>
     <string name="shelf_empty">Здесь пока пусто</string>
 
     <!-- Storage permission (ruling R6) -->
