@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.nekoshelf.launcher.R
 import app.nekoshelf.launcher.domain.Book
-import app.nekoshelf.launcher.domain.formatLeft
 import app.nekoshelf.launcher.ui.EinkImages
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest

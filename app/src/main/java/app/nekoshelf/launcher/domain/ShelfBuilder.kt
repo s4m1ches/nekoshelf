@@ -38,10 +38,6 @@ object ShelfBuilder {
     fun nowReadingBook(books: List<Book>): Book? =
         books.filter { it.lastOpened != null && it.file.exists() }.maxByOrNull { it.lastOpened!! }
 
-    /** The manga title with the latest lastReadAt > 0. */
-    fun nowReadingManga(manga: List<Manga>): Manga? =
-        manga.filter { it.lastReadAt > 0 }.maxByOrNull { it.lastReadAt }
-
     /** Case-insensitive, Russian-aware order that compares digit runs numerically ("2" < "10"). */
     val naturalOrder: Comparator<String> = Comparator { a, b -> naturalCompare(a, b) }
 
@@ -101,8 +97,7 @@ object ShelfBuilder {
 
     private fun mangaUnit(m: Manga, nowMs: Long): Entry {
         val p = isInProgress(m, nowMs)
-        val caughtUp = p && m.chaptersRead >= m.chaptersTotal
-        return Entry(MangaItem(m, p, caughtUp), p, m.lastReadAt, m.dateAdded, m.title)
+        return Entry(MangaItem(m, p), p, m.lastReadAt, m.dateAdded, m.title)
     }
 
     private val collator: Collator = Collator.getInstance(Locale.forLanguageTag("ru")).apply {

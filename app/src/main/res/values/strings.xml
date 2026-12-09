@@ -1,21 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Nekoshelf Launcher</string>
-    <string name="toggle_wifi">Wi‑Fi</string>
-    <string name="toggle_light">Подсветка</string>
     <string name="toggle_refresh">Полное обновление экрана</string>
-    <string name="battery_percent">%1$d%%</string>
 
     <!-- Stats -->
     <string name="stats_books">Книги</string>
     <string name="stats_manga">Манга</string>
-    <string name="stats_today">сегодня %1$s стр. · %2$s</string>
-    <string name="stats_total">всего %1$s стр. · %2$s</string>
-    <string name="stats_today_time">сегодня %1$s</string>
-    <string name="stats_total_time">всего %1$s</string>
     <string name="minutes">%1$d мин</string>
     <string name="hours">%1$d ч</string>
-    <string name="week_days">пвсчпсв</string>
 
     <!-- «Сейчас читаю» -->
     <string name="mood_normal">Ещё главу, ня?</string>
@@ -33,6 +25,14 @@
     <string name="today_books">книги %1$s · %2$s стр.</string>
     <string name="today_books_time">книги %s</string>
     <string name="today_manga">манга %s</string>
+    <string name="today_manga_failed">манга не отвечает</string>
+    <string name="today_manga_no_access">манга: нет доступа</string>
+    <string name="today_manga_missing">манга не установлена</string>
+    <!-- Durations: «1 ч 12 мин», «~2 ч 40 мин». -->
+    <string name="time_h">%d ч</string>
+    <string name="time_m">%d мин</string>
+    <string name="time_hm">%1$d ч %2$d мин</string>
+    <string name="time_about">~%s</string>
     <string name="continue_reading">Продолжить чтение ▶</string>
     <string name="book_pages">стр. %1$d / %2$d</string>
     <string name="book_pages_left">стр. %1$d / %2$d · %3$s</string>
@@ -40,20 +40,15 @@
     <string name="empty_koreader">KOReader ещё не открывал книги</string>
     <string name="empty_manga">Манга не установлена</string>
     <string name="manga_no_access">Нет доступа к «Манге»</string>
-    <string name="empty_manga_history">В «Манге» ещё ничего не читали</string>
     <string name="manga_not_responding">«Манга» не ответила, повторю через несколько секунд</string>
     <string name="book_progress">KOReader · %1$d%%</string>
     <string name="book_progress_left">%1$d%% · осталось %2$s</string>
     <string name="book_done">KOReader · прочитано</string>
-    <string name="manga_progress">гл. %1$d / %2$d</string>
 
     <!-- Shelf -->
     <string name="tab_books">Книги</string>
     <string name="tab_manga">Манга</string>
     <string name="tab_all">Всё</string>
-    <string name="caught_up">всё прочитано</string>
-    <string name="new_chapters_cover">новых глав: %d</string>
-    <string name="new_chapters_spine">+%d</string>
     <string name="pager">%1$d / %2$d</string>
     <string name="pager_prev">Предыдущая страница</string>
     <string name="pager_next">Следующая страница</string>
@@ -79,7 +74,6 @@
     <!-- Backup (all apps → «☁ Бэкап») -->
     <!-- \uFE0E (variation selector 15): the text (black) cloud; without it Android draws a pale colour emoji. -->
     <string name="backup_button">☁\uFE0E Бэкап</string>
-    <string name="backup_failing_mark">☁\uFE0E!</string>
     <string name="backup_title">Бэкап в Google Диск</string>
     <string name="backup_sign_in">Войти в Google</string>
     <string name="backup_account">Аккаунт: %1$s</string>

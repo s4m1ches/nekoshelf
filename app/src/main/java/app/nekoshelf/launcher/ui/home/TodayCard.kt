@@ -29,6 +29,8 @@ import java.time.temporal.TemporalAdjusters
 
 private val BAR_MAX = 46.dp
 private val BAR_W = 11.dp
+/** The week's seven bars and their gaps: fixed, so a long text line cannot squeeze them. */
+private val WEEK_W = 112.dp
 
 /**
  * «Сегодня»: today's reading time (books + manga) large, books and manga lines under it, and the
@@ -42,13 +44,14 @@ fun TodayCard(data: HomeData, onOpen: () -> Unit, modifier: Modifier = Modifier)
             .padding(horizontal = 10.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.Center) {
+        // The text gives way (ellipsis) before the week's bars do.
+        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
             Text(stringResource(R.string.today_caption), style = serif(10f, bold = true).copy(letterSpacing = 1.sp))
             if (data.loaded) {
                 val books = data.bookStats
                 val manga = if (data.mangaAvailable) data.mangaStats else null
                 val total = (books?.secondsToday ?: 0) + (manga?.secondsToday ?: 0)
-                Text(hoursMinutes(total.toLong()), style = serif(19f, bold = true), maxLines = 1)
+                Text(hoursMinutes(total.toLong()), style = serif(19f, bold = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val bookSeconds = (books?.secondsToday ?: 0).toLong()
                 val bookPages = (books?.pagesToday ?: 0).toLong()
                 Text(
@@ -56,12 +59,19 @@ fun TodayCard(data: HomeData, onOpen: () -> Unit, modifier: Modifier = Modifier)
                     else stringResource(R.string.today_books_time, hoursMinutes(bookSeconds)),
                     style = serif(10f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
-                if (manga != null) {
-                    Text(stringResource(R.string.today_manga, hoursMinutes(manga.secondsToday.toLong())), style = serif(10f), maxLines = 1)
+                val mangaLine = when {
+                    !data.mangaLoaded -> null
+                    data.mangaFailed -> stringResource(R.string.today_manga_failed)
+                    manga != null -> stringResource(R.string.today_manga, hoursMinutes(manga.secondsToday.toLong()))
+                    data.mangaInstalled -> stringResource(R.string.today_manga_no_access)
+                    else -> stringResource(R.string.today_manga_missing)
+                }
+                if (mangaLine != null) {
+                    Text(mangaLine, style = serif(10f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
-        WeekBars(data, Modifier.weight(1f).fillMaxHeight())
+        WeekBars(data, Modifier.width(WEEK_W).fillMaxHeight())
     }
 }
 

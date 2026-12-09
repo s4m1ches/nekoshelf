@@ -7,17 +7,17 @@ import java.io.File
 import kotlin.random.Random
 
 /**
- * Picks the header picture: a random **landscape** image (width > height) from [dir]
+ * Picks the bookcase picture: a random **landscape** image (width > height) from [dir]
  * that differs from the one shown last time (remembered in [prefs]).
  *
  * Only image bounds are read (`inJustDecodeBounds`) — no pixels are decoded here, so
- * a 9000×6000 JPEG costs a header read, not 200 MB. EXIF rotation is honoured, so a
+ * a 9000×6000 JPEG costs a file-header read, not 200 MB. EXIF rotation is honoured, so a
  * portrait photo stored sideways is not mistaken for a landscape one. Files that are
  * not decodable images (wrong extension, corrupt data) are skipped.
  *
  * Does file I/O: call off the main thread.
  */
-class HeaderPictures(
+class ShelfPictures(
     private val dir: File,
     private val prefs: SharedPreferences,
     private val random: Random = Random.Default,

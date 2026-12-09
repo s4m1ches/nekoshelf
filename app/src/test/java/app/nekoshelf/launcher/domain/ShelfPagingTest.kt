@@ -8,7 +8,7 @@ import java.io.File
 class ShelfPagingTest {
     private fun book(n: Int) = BookItem(
         Book(File("/b/$n.epub"), "B$n", null, null, null, null, null, null, n.toLong()),
-        asCover = false,
+        inProgress = false,
     )
 
     @Test

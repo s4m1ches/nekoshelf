@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -30,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
@@ -80,6 +82,8 @@ private const val FRAME_W = 512f
 private const val FRAME_H = 257f
 private const val INSIDE_L = 45f
 internal const val INSIDE_R = 467f
+/** The bookcase frame's test tag. */
+internal const val BOOKCASE_TAG = "bookcase"
 private const val INSIDE_T = 37f
 private const val INSIDE_B = 219f
 /**
@@ -98,25 +102,33 @@ private const val PICTURE_VEIL = 0.55f
 private val TAB_W = 92.dp
 private val TAB_H = 30.dp
 private val TAB_GAP = 6.dp
-private val TABS_START = 52.dp
+/** Where the tabs start and the mini mascot ends on the roof, in frame dp. */
+private const val TABS_START = 52f
+private const val MINI_END = 44f
 private val EARS_H = 17.dp
+private val TABS_ROW = TAB_H + EARS_H
+/** The mini mascot's test tag. */
+internal const val MINI_TAG = "mini-mascot"
 private val PAGER = 28.dp
 private val BadgeShape = RoundedCornerShape(8.dp)
 
 /**
- * «Книги / Манга / Всё» as wooden plaques (pictures, dark for the selected one) standing on the bookcase's top, drawn ears over the
- * selected one, and the small mascot in [miniPose] (index in [MINI_POSES]) on the top at the right. Drawn above the shelf
- * (zIndex) so the mascot overlaps the bookcase's top edge.
+ * «Книги / Манга / Всё» as wooden plaques (pictures, dark for the selected one) on the bookcase's
+ * roof, drawn ears over the selected one, and the small mascot in [miniPose] (index in
+ * [MINI_POSES]) on the roof at the right. Laid out over the bookcase's width; [scale] is the
+ * bookcase's (dp per frame dp), so the tabs' start and the mascot follow it. Drawn above the
+ * bookcase (zIndex) so the mascot overlaps its top edge.
  */
 @Composable
-fun ShelfTabs(tab: ShelfTab, onTab: (ShelfTab) -> Unit, miniPose: Int, modifier: Modifier = Modifier) {
+fun ShelfTabs(tab: ShelfTab, onTab: (ShelfTab) -> Unit, miniPose: Int, scale: Float = 1f, modifier: Modifier = Modifier) {
+    val start = (TABS_START * scale).dp
     val tabs = listOf(
         ShelfTab.BOOKS to R.string.tab_books,
         ShelfTab.MANGA to R.string.tab_manga,
         ShelfTab.ALL to R.string.tab_all,
     )
-    Box(modifier.zIndex(1f).fillMaxWidth().padding(horizontal = ScreenPadding).height(TAB_H + EARS_H)) {
-        Row(Modifier.align(Alignment.BottomStart).padding(start = TABS_START), horizontalArrangement = Arrangement.spacedBy(TAB_GAP)) {
+    Box(modifier.zIndex(1f).height(TABS_ROW)) {
+        Row(Modifier.align(Alignment.BottomStart).padding(start = start), horizontalArrangement = Arrangement.spacedBy(TAB_GAP)) {
             tabs.forEach { (t, label) ->
                 val selected = t == tab
                 Box(
@@ -134,12 +146,13 @@ fun ShelfTabs(tab: ShelfTab, onTab: (ShelfTab) -> Unit, miniPose: Int, modifier:
         val index = tabs.indexOfFirst { it.first == tab }.coerceAtLeast(0)
         Image(
             painterResource(R.drawable.ears_tab), contentDescription = null,
-            modifier = Modifier.offset(x = TABS_START + (TAB_W + TAB_GAP) * index + (TAB_W - 46.dp) / 2).size(46.dp, EARS_H),
+            modifier = Modifier.offset(x = start + (TAB_W + TAB_GAP) * index + (TAB_W - 46.dp) / 2).size(46.dp, EARS_H),
         )
         val mini = MINI_POSES[miniPose.coerceIn(0, MINI_POSES.lastIndex)]
         Image(
             painterResource(mini.res), contentDescription = null,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 44.dp).offset(y = 5.dp + mini.sink).size(mini.width, mini.height),
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = (MINI_END * scale).dp).offset(y = 5.dp + mini.sink)
+                .size(mini.width, mini.height).testTag(MINI_TAG),
         )
     }
 }
@@ -165,6 +178,9 @@ fun Shelf(
     onFullRefresh: () -> Unit,
     onPictureSettled: () -> Unit,
     modifier: Modifier = Modifier,
+    tab: ShelfTab = ShelfTab.BOOKS,
+    onTab: (ShelfTab) -> Unit = {},
+    miniPose: Int = 0,
 ) {
     val pages = remember(items) { coverPages(items) }
     SideEffect {
@@ -174,10 +190,12 @@ fun Shelf(
     val page = pages.getOrNull(nav.page.coerceIn(0, (pages.size - 1).coerceAtLeast(0))).orEmpty()
 
     BoxWithConstraints(modifier.fillMaxWidth().swipes(onLeft = { nav.next() }, onRight = { nav.prev() })) {
-        val k = minOf((maxWidth - ScreenPadding * 2) / FRAME_W.dp, (maxHeight - PAGER) / FRAME_H.dp)
+        val k = minOf((maxWidth - ScreenPadding * 2) / FRAME_W.dp, (maxHeight - PAGER - TABS_ROW) / FRAME_H.dp)
         fun d(v: Float): Dp = (v * k).dp
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(d(FRAME_W), d(FRAME_H))) {
+            // On the roof, placed in the frame's own units so they move with it when it shrinks.
+            ShelfTabs(tab, onTab, miniPose, k, Modifier.width(d(FRAME_W)))
+            Box(Modifier.size(d(FRAME_W), d(FRAME_H)).testTag(BOOKCASE_TAG)) {
                 val insideMod = Modifier.offset(d(INSIDE_L), d(INSIDE_T)).size(d(INSIDE_R - INSIDE_L), d(INSIDE_B - INSIDE_T))
                 if (picture != null) {
                     ShelfPicture(picture, d(INSIDE_R - INSIDE_L), d(INSIDE_B - INSIDE_T), onPictureSettled, insideMod)
@@ -189,7 +207,8 @@ fun Shelf(
                     contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize(),
                 )
                 if (items.isEmpty()) {
-                    Box(insideMod, contentAlignment = Alignment.Center) {
+                    // "" before the first load: nothing yet, not an empty white box.
+                    if (emptyText != "") Box(insideMod, contentAlignment = Alignment.Center) {
                         Text(
                             emptyText ?: stringResource(R.string.shelf_empty),
                             style = serif(15f), textAlign = TextAlign.Center,

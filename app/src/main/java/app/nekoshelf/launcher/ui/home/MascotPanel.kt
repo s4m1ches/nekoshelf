@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.nekoshelf.launcher.R
 import app.nekoshelf.launcher.domain.Mood
-import app.nekoshelf.launcher.domain.formatLeft
 import app.nekoshelf.launcher.ui.stats.russianPlural
 
 /** The tail's white top laps over the bubble's line (4.5 px in the texture) to open into it. */

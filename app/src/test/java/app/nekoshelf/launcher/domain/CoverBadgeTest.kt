@@ -34,6 +34,12 @@ class CoverBadgeTest {
         assertEquals(2, seriesFront(g))
     }
 
+    @Test fun seriesFrontNoneStartedIsFirst() {
+        val g = group(book(1), book(2), book(3))
+        assertEquals(0, seriesFront(g))
+        assertEquals(CoverBadge.Volume(1, 3), coverBadge(g))
+    }
+
     @Test fun seriesFrontAllDoneIsLast() {
         val g = group(book(1, status = "complete"), book(2, status = "complete"), book(3, status = "complete"))
         assertEquals(2, seriesFront(g))
@@ -53,9 +59,9 @@ class CoverBadgeTest {
     }
 
     @Test fun mangaBadges() {
-        assertEquals(CoverBadge.NewChapters(3), coverBadge(MangaItem(manga(404, 404, new = 3), true, true)))
-        assertEquals(CoverBadge.CaughtUp, coverBadge(MangaItem(manga(404, 404), true, true)))
-        assertEquals(CoverBadge.Chapter(293, 404), coverBadge(MangaItem(manga(293, 404), true, false)))
-        assertNull(coverBadge(MangaItem(manga(0, 20, lastReadAt = 0), false, false)))
+        assertEquals(CoverBadge.NewChapters(3), coverBadge(MangaItem(manga(404, 404, new = 3), true)))
+        assertEquals(CoverBadge.CaughtUp, coverBadge(MangaItem(manga(404, 404), true)))
+        assertEquals(CoverBadge.Chapter(293, 404), coverBadge(MangaItem(manga(293, 404), true)))
+        assertNull(coverBadge(MangaItem(manga(0, 20, lastReadAt = 0), false)))
     }
 }

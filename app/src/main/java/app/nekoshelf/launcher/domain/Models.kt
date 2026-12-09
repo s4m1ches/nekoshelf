@@ -69,12 +69,12 @@ data class Manga(
     val chaptersNew: Int = 0,
 )
 
-/** One top-level unit on the shelf: a cover (asCover = true) or a spine. */
+/** One top-level unit on the shelf, a cover; [inProgress] decides its order (read now first). */
 sealed interface ShelfItem
 
-data class BookItem(val book: Book, val asCover: Boolean) : ShelfItem
+data class BookItem(val book: Book, val inProgress: Boolean) : ShelfItem
 
-data class MangaItem(val manga: Manga, val asCover: Boolean, val caughtUp: Boolean) : ShelfItem
+data class MangaItem(val manga: Manga, val inProgress: Boolean) : ShelfItem
 
 /** Volumes of one series in volume order; in-progress volumes are covers. */
 data class SeriesGroup(val name: String, val items: List<BookItem>) : ShelfItem

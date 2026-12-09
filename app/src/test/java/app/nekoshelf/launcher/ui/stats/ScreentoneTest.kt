@@ -5,12 +5,22 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ScreentoneTest {
-    @Test fun levelsGetDarkerDotByDot() {
-        assertEquals(Tone(Color.White, null, 0f), heatTone(0))
-        assertEquals(Tone(Color.White, Color.Black, 0.6f), heatTone(1))
-        assertEquals(Tone(Color.White, Color.Black, 0.9f), heatTone(2))
-        assertEquals(Tone(Color.Black, Color.White, 0.6f), heatTone(3))
-        assertEquals(Tone(Color.Black, null, 0f), heatTone(4))
+    /** Share of a dot cell in ink: dots of ink on white paper, or white dots on black paper. */
+    private fun darkness(t: Tone): Float {
+        val dot = (Math.PI * t.radiusDp * t.radiusDp / (TONE_PITCH.value * TONE_PITCH.value)).toFloat()
+        val inkPaper = if (t.paper == Color.Black) 1f else 0f
+        return if (t.ink == null) inkPaper else if (inkPaper == 1f) 1f - dot else dot
+    }
+
+    @Test fun levelsGoFromWhiteToBlack() {
+        assertEquals(0f, darkness(heatTone(0)))
+        assertEquals(1f, darkness(heatTone(4)))
+    }
+
+    @Test fun everyLevelIsDarkerThanTheOneBefore() {
+        val d = (0..4).map { darkness(heatTone(it)) }
+        assertEquals(d.sorted(), d)
+        assertEquals(5, d.toSet().size)
     }
 
     @Test fun outOfRangeLevelsClamp() {

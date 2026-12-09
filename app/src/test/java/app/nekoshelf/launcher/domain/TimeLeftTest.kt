@@ -17,10 +17,11 @@ class TimeLeftTest {
         assertNull(secondsLeft(200, null, ReadSpeed(600, 20), emptyList()))
     }
 
-    @Test fun formatting() {
-        assertEquals("~5 мин", formatLeft(60)); assertEquals("~40 мин", formatLeft(39 * 60))
-        assertEquals("~1 ч", formatLeft(58 * 60)); assertEquals("~2 ч 40 мин", formatLeft(2 * 3600 + 38 * 60))
-        assertEquals("~12 ч", formatLeft(12 * 3600 + 20 * 60))
+    /** Rounded to 5 min under an hour, 10 min under ten hours, whole hours above (as hours, minutes). */
+    @Test fun rounding() {
+        assertEquals(0L to 5L, roundLeft(60)); assertEquals(0L to 40L, roundLeft(39 * 60))
+        assertEquals(1L to 0L, roundLeft(58 * 60)); assertEquals(2L to 40L, roundLeft(2 * 3600 + 38 * 60))
+        assertEquals(12L to 0L, roundLeft(12 * 3600 + 20 * 60))
     }
 
     @Test fun nothingLeftMeansNull() {
@@ -35,5 +36,5 @@ class TimeLeftTest {
     @Test fun bookWithoutSecondsFallsBackToAllBooks() =
         assertEquals(100L * 30, secondsLeft(200, 0.5, ReadSpeed(0, 50), listOf(ReadSpeed(600, 20), ReadSpeed(2400, 80))))
 
-    @Test fun formattingNearTenHours() = assertEquals("~10 ч", formatLeft(9 * 3600 + 58 * 60))
+    @Test fun roundingNearTenHours() = assertEquals(10L to 0L, roundLeft(9 * 3600 + 58 * 60))
 }

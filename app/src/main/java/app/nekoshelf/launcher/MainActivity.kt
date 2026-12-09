@@ -27,7 +27,7 @@ import app.nekoshelf.launcher.backup.BackupTrigger
 import app.nekoshelf.launcher.data.HomeData
 import app.nekoshelf.launcher.data.HomeLoader
 import app.nekoshelf.launcher.device.Eink
-import app.nekoshelf.launcher.device.HeaderPictures
+import app.nekoshelf.launcher.device.ShelfPictures
 import app.nekoshelf.launcher.device.Launch
 import app.nekoshelf.launcher.device.StorageAccess
 import app.nekoshelf.launcher.domain.Book
@@ -57,8 +57,8 @@ import java.time.LocalDate
 import kotlin.coroutines.resume
 
 /**
- * The HOME activity. Every onStart (each return to the home screen) it picks the next header
- * picture, reloads books / manga / stats on Dispatchers.IO and, once that content is
+ * The HOME activity. Every onStart (each return to the home screen) it picks the next bookcase
+ * picture (and mini mascot pose), reloads books / manga / stats on Dispatchers.IO and, once that content is
  * on screen, does exactly one e-ink full refresh. While started it listens to «Манга» changes.
  * Hardware page keys page the shelf (or the app grid while all apps is open).
  */
@@ -66,7 +66,7 @@ class MainActivity : ComponentActivity(), HomeActions {
     private lateinit var prefs: SharedPreferences
     private lateinit var loader: HomeLoader
     private lateinit var apps: AppsRepository
-    private lateinit var pictures: HeaderPictures
+    private lateinit var pictures: ShelfPictures
     private lateinit var state: HomeState
     private lateinit var backup: BackupController
 
@@ -97,7 +97,7 @@ class MainActivity : ComponentActivity(), HomeActions {
         Log.i(TAG, "page keys: HAOQING_PAGE_UP=$HAOQING_PAGE_UP HAOQING_PAGE_DOWN=$HAOQING_PAGE_DOWN")
         loader = HomeLoader(this)
         apps = AppsRepository(this, prefs)
-        pictures = HeaderPictures(File(Environment.getExternalStorageDirectory(), "Pictures"), prefs)
+        pictures = ShelfPictures(File(Environment.getExternalStorageDirectory(), "Pictures"), prefs)
         val tab = runCatching { ShelfTab.valueOf(prefs.getString(PREF_TAB, null) ?: "") }.getOrDefault(ShelfTab.ALL)
         state = HomeState(tab)
         backup = BackupController(this, state)

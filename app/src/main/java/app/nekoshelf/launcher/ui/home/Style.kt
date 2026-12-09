@@ -18,6 +18,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.nekoshelf.launcher.domain.roundLeft
+import androidx.compose.ui.platform.LocalContext
+import android.content.res.Resources
 import app.nekoshelf.launcher.R
 import app.nekoshelf.launcher.ui.theme.Literata
 
@@ -76,15 +79,27 @@ internal fun durationText(seconds: Long): String =
     else stringResource(R.string.hours, (seconds / 3600).toInt())
 
 /** «1 ч 12 мин», «10 мин», «1 ч»: whole minutes, hours shown once there is one. */
-internal fun hoursMinutes(seconds: Long): String {
+internal fun hoursMinutes(seconds: Long, res: Resources): String {
     val m = seconds.coerceAtLeast(0) / 60
-    val h = m / 60
-    val rest = m % 60
-    return when {
-        h == 0L -> "$rest мин"
-        rest == 0L -> "$h ч"
-        else -> "$h ч $rest мин"
-    }
+    return hm(m / 60, m % 60, res)
+}
+
+@Composable
+internal fun hoursMinutes(seconds: Long): String = hoursMinutes(seconds, LocalContext.current.resources)
+
+/** «~2 ч 40 мин»: the time left of a book, rounded ([roundLeft]). */
+internal fun formatLeft(seconds: Long, res: Resources): String {
+    val (h, m) = roundLeft(seconds)
+    return res.getString(R.string.time_about, hm(h, m, res))
+}
+
+@Composable
+internal fun formatLeft(seconds: Long): String = formatLeft(seconds, LocalContext.current.resources)
+
+private fun hm(h: Long, m: Long, res: Resources): String = when {
+    h == 0L -> res.getString(R.string.time_m, m)
+    m == 0L -> res.getString(R.string.time_h, h)
+    else -> res.getString(R.string.time_hm, h, m)
 }
 
 /** Thin outlined progress bar, filled black up to [fraction]. */

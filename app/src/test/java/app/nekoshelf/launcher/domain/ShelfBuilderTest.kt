@@ -54,22 +54,22 @@ class ShelfBuilderTest {
 
     // --- manga in-progress rule ---
 
-    @Test fun caughtUpMangaWithin30DaysIsCoverCaughtUp() {
+    @Test fun caughtUpMangaWithin30DaysIsInProgress() {
         val m = manga(1, lastReadAt = now - 10 * day, total = 12, read = 12)
         assertTrue(ShelfBuilder.isInProgress(m, now))
-        assertEquals(listOf(MangaItem(m, asCover = true, caughtUp = true)), ShelfBuilder.build(emptyList(), listOf(m), ShelfTab.MANGA, now))
+        assertEquals(listOf(MangaItem(m, inProgress = true)), ShelfBuilder.build(emptyList(), listOf(m), ShelfTab.MANGA, now))
     }
 
-    @Test fun caughtUpMangaAfter30DaysIsSpine() {
+    @Test fun caughtUpMangaAfter30DaysIsNotInProgress() {
         val m = manga(1, lastReadAt = now - 31 * day, total = 12, read = 12)
         assertFalse(ShelfBuilder.isInProgress(m, now))
-        assertEquals(listOf(MangaItem(m, asCover = false, caughtUp = false)), ShelfBuilder.build(emptyList(), listOf(m), ShelfTab.MANGA, now))
+        assertEquals(listOf(MangaItem(m, inProgress = false)), ShelfBuilder.build(emptyList(), listOf(m), ShelfTab.MANGA, now))
     }
 
     @Test fun unreadChaptersWithoutHistoryIsSpine() {
         val m = manga(1, lastReadAt = 0, total = 12, read = 0)
         assertFalse(ShelfBuilder.isInProgress(m, now))
-        assertEquals(listOf(MangaItem(m, asCover = false, caughtUp = false)), ShelfBuilder.build(emptyList(), listOf(m), ShelfTab.MANGA, now))
+        assertEquals(listOf(MangaItem(m, inProgress = false)), ShelfBuilder.build(emptyList(), listOf(m), ShelfTab.MANGA, now))
     }
 
     @Test fun unreadChaptersWithOldHistoryIsStillInProgress() {
@@ -143,11 +143,11 @@ class ShelfBuilderTest {
         val books = listOf(a, c)
         val mangas = listOf(m2, m1)
         assertEquals(
-            listOf(BookItem(c, true), MangaItem(m1, true, false), MangaItem(m2, false, false), BookItem(a, false)),
+            listOf(BookItem(c, true), MangaItem(m1, true), MangaItem(m2, false), BookItem(a, false)),
             ShelfBuilder.build(books, mangas, ShelfTab.ALL, now),
         )
         assertEquals(listOf(BookItem(c, true), BookItem(a, false)), ShelfBuilder.build(books, mangas, ShelfTab.BOOKS, now))
-        assertEquals(listOf(MangaItem(m1, true, false), MangaItem(m2, false, false)), ShelfBuilder.build(books, mangas, ShelfTab.MANGA, now))
+        assertEquals(listOf(MangaItem(m1, true), MangaItem(m2, false)), ShelfBuilder.build(books, mangas, ShelfTab.MANGA, now))
     }
 
     // --- now reading ---
@@ -162,13 +162,6 @@ class ShelfBuilderTest {
         assertNull(ShelfBuilder.nowReadingBook(listOf(ghost, never)))
     }
 
-    @Test fun nowReadingMangaIsLatestWithHistory() {
-        val m1 = manga(1, lastReadAt = now - 3 * day, total = 5, read = 1)
-        val m2 = manga(2, lastReadAt = now - day, total = 5, read = 5)
-        val m3 = manga(3, lastReadAt = 0, total = 5, read = 0)
-        assertEquals(m2, ShelfBuilder.nowReadingManga(listOf(m1, m2, m3)))
-        assertNull(ShelfBuilder.nowReadingManga(listOf(m3)))
-    }
 
     // --- Book factory ---
 

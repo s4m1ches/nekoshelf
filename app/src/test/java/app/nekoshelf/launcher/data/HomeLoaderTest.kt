@@ -177,12 +177,11 @@ class HomeLoaderTest {
             assertTrue(merged.mangaLoaded)
             assertTrue(merged.mangaAvailable)
             assertEquals(listOf("Berserk", "Vagabond"), merged.manga.map { it.title })
-            assertEquals("Berserk", merged.nowManga?.title)
             assertNotNull(merged.mangaStats)
             // The book side of the merged result is the books phase, unchanged.
             assertEquals(books.copy(
                 manga = merged.manga, mangaAvailable = true, mangaInstalled = true, mangaStats = merged.mangaStats,
-                week = merged.week, nowManga = merged.nowManga, mangaCovers = merged.mangaCovers, mangaLoaded = true,
+                week = merged.week, mangaCovers = merged.mangaCovers, mangaLoaded = true,
                 mangaDays = merged.mangaDays, mangaBackfilled = merged.mangaBackfilled,
             ), merged)
         } finally {

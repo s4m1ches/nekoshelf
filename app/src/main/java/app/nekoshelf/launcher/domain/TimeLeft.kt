@@ -27,17 +27,19 @@ fun secondsLeft(pages: Int?, percent: Double?, book: ReadSpeed?, all: Collection
 }
 
 /** «~40 мин», «~2 ч 40 мин», «~12 ч»: <1 ч to 5 min, 1–10 ч to 10 min, more to the hour. */
-fun formatLeft(seconds: Long): String {
+/**
+ * [seconds] left rounded for display, as (hours, minutes): to 5 min under an hour, 10 min under
+ * ten hours, whole hours above. The words come from strings.xml (ui.home.formatLeft).
+ */
+fun roundLeft(seconds: Long): Pair<Long, Long> {
     val min = seconds / 60.0
     if (min < 60) {
         val m = ((min / 5).roundToInt() * 5).coerceAtLeast(5)
-        if (m < 60) return "~$m мин"
+        if (m < 60) return 0L to m.toLong()
     }
     if (min < 600) {
         val t = (min / 10).roundToInt() * 10
-        val h = t / 60
-        val m = t % 60
-        return if (m == 0) "~$h ч" else "~$h ч $m мин"
+        return (t / 60).toLong() to (t % 60).toLong()
     }
-    return "~${(min / 60).roundToInt()} ч"
+    return (min / 60).roundToInt().toLong() to 0L
 }

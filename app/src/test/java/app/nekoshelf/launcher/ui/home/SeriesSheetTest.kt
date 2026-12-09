@@ -22,7 +22,7 @@ class SeriesSheetTest {
     private fun book(title: String, i: Int) = BookItem(
         Book(file = File("/books/$i.epub"), title = title, authors = null, series = "S", seriesIndex = i.toDouble(),
             percent = null, status = null, lastOpened = null, addedAt = 0),
-        asCover = true,
+        inProgress = true,
     )
 
     private fun show(vararg titles: String) = rule.setContent {

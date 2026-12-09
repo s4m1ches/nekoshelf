@@ -7,6 +7,7 @@ import android.util.Log
 import app.nekoshelf.launcher.data.books.BookCovers
 import app.nekoshelf.launcher.data.books.BookMetas
 import app.nekoshelf.launcher.data.books.BookScanner
+import app.nekoshelf.launcher.data.koreader.BookState
 import app.nekoshelf.launcher.data.koreader.History
 import app.nekoshelf.launcher.data.koreader.KoreaderPaths
 import app.nekoshelf.launcher.data.koreader.KoreaderStats
@@ -26,7 +27,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
 
-/** Everything the home screen shows below the header, loaded in one pass. */
+/** Everything the home screen shows, loaded in one pass (books phase, then «Манга»). */
 data class HomeData(
     val books: List<Book>,
     val manga: List<Manga>,
@@ -41,7 +42,6 @@ data class HomeData(
     val week: List<Pair<LocalDate, Int>>,
     val today: LocalDate,
     val nowBook: Book?,
-    val nowManga: Manga?,
     val bookCovers: Map<File, File>,
     val mangaCovers: Map<Long, File>,
     /** Wall-clock ms the shelf rules are evaluated at. */
@@ -70,7 +70,7 @@ data class HomeData(
     companion object {
         fun empty(): HomeData = HomeData(
             books = emptyList(), manga = emptyList(), mangaAvailable = false, bookStats = null,
-            mangaStats = null, week = emptyList(), today = LocalDate.now(), nowBook = null, nowManga = null,
+            mangaStats = null, week = emptyList(), today = LocalDate.now(), nowBook = null,
             bookCovers = emptyMap(), mangaCovers = emptyMap(), nowMs = System.currentTimeMillis(), loaded = false,
             mangaLoaded = false,
         )
@@ -158,7 +158,6 @@ class HomeLoader(
         val days: List<DayStat>,
         val stats: StatsSummary?,
         val backfilled: Boolean,
-        val nowManga: Manga?,
         val covers: Map<Long, File>,
         /** Available, but the library query failed. */
         val failed: Boolean = false,
@@ -184,7 +183,9 @@ class HomeLoader(
         (books.filter { ShelfBuilder.isInProgress(it) } + listOfNotNull(nowBook)).distinct().forEach { b ->
             if (b.file !in covers) bookCovers.cover(b.file)?.let { covers[b.file] = it }
         }
-        return BooksPart(books, bookDays, bookDb.isFile, nowBook, covers, today, nowMs, nowBookSecondsLeft(nowBook, bookDb), nowBookPages(nowBook))
+        // The now-reading book's sidecar, as read above: not again for its pages and time left.
+        val nowState = nowBook?.let { b -> found.firstOrNull { it.first.file == b.file }?.second }
+        return BooksPart(books, bookDays, bookDb.isFile, nowBook, covers, today, nowMs, nowBookSecondsLeft(nowBook, nowState, bookDb), nowBookPages(nowState))
     }
 
     /** [b]'s covers plus every other book's, extracting what isn't cached. */
@@ -194,16 +195,16 @@ class HomeLoader(
         return out
     }
 
-    private fun nowBookPages(nowBook: Book?): Pair<Int, Int>? {
-        val state = nowBook?.let { Sidecar.read(it.file) } ?: return null
+    private fun nowBookPages(state: BookState?): Pair<Int, Int>? {
+        state ?: return null
         val pages = state.pages?.takeIf { it > 0 } ?: return null
         val percent = state.percent ?: return null
         return (pages * percent.coerceIn(0.0, 1.0)).roundToInt() to pages
     }
 
-    private fun nowBookSecondsLeft(nowBook: Book?, db: File): Long? {
+    private fun nowBookSecondsLeft(nowBook: Book?, state: BookState?, db: File): Long? {
         if (nowBook == null || nowBook.status == "complete") return null
-        val state = Sidecar.read(nowBook.file) ?: return null
+        state ?: return null
         val speeds = bookSpeeds(db)
         return secondsLeft(state.pages, state.percent, state.md5?.let { speeds[it] }, speeds.values)
     }
@@ -212,20 +213,19 @@ class HomeLoader(
         // available() first: without «Манга» every bridge call would cost a 300 ms retry.
         val installed = bridge.installed()
         val available = installed && bridge.available()
-        if (!available) return MangaPart(installed, false, emptyList(), emptyList(), null, false, null, emptyMap())
+        if (!available) return MangaPart(installed, false, emptyList(), emptyList(), null, false, emptyMap())
         val manga = bridge.libraryOrNull()
-            ?: return MangaPart(installed, true, emptyList(), emptyList(), null, false, null, emptyMap(), failed = true)
+            ?: return MangaPart(installed, true, emptyList(), emptyList(), null, false, emptyMap(), failed = true)
         val days = bridge.daily()
         val backfilled = bridge.hasBackfilledDays()
         val (pages, seconds) = bridge.totals()
         val s = StatsCalc.summary(days, today)
         val stats = if (pages > 0 || seconds > 0) s.copy(pagesTotal = pages, secondsTotal = seconds) else s
-        val nowManga = ShelfBuilder.nowReadingManga(manga)
         val covers = HashMap<Long, File>()
         manga.forEach { m ->
             mangaCovers.cover(m.id, m.coverVersion)?.let { covers[m.id] = it }
         }
-        return MangaPart(installed, true, manga, days, stats, backfilled, nowManga, covers)
+        return MangaPart(installed, true, manga, days, stats, backfilled, covers)
     }
 
     /** The home data for [b] plus [m]; a null [m] means the manga phase hasn't been read yet. */
@@ -239,7 +239,6 @@ class HomeLoader(
         week = StatsCalc.week(b.bookDays, m?.days.orEmpty(), b.today),
         today = b.today,
         nowBook = b.nowBook,
-        nowManga = m?.nowManga,
         bookCovers = b.covers,
         mangaCovers = m?.covers.orEmpty(),
         nowMs = b.nowMs,

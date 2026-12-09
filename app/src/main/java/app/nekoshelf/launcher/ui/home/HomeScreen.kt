@@ -94,7 +94,7 @@ class HomeState(initialTab: ShelfTab) {
     val statsNav = ShelfNav()
     /** The stored backup status; null until first read (then the backup screen draws blank). */
     var backup by mutableStateOf<BackupStatus?>(null)
-    /** «☁!» in the header: [showFailureMark] of [backup], recomputed with it. */
+    /** The backup failed ([showFailureMark] of [backup]): the mascot's bubble says so. */
     var backupFailing by mutableStateOf(false)
     var backupUi by mutableStateOf(BackupUi())
     /** The restore dialog over the backup screen, if open. */
@@ -127,7 +127,7 @@ interface HomeActions {
  * The home screen, top to bottom: (storage prompt), the mascot with her bubble beside «Сегодня»
  * and «Сейчас читаю», the shelf tabs on the bookcase's top, the bookcase, the dock. Swipe up
  * anywhere opens all apps. No animations anywhere. While started, a minute tick refreshes the
- * time and battery the mascot reacts to.
+ * time the mascot reacts to, and battery broadcasts its charge.
  */
 @Composable
 fun HomeScreen(state: HomeState, actions: HomeActions, backup: BackupActions) {
@@ -136,12 +136,17 @@ fun HomeScreen(state: HomeState, actions: HomeActions, backup: BackupActions) {
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                state.now = LocalDateTime.now()
-                state.battery = readBattery(context)
-                actions.clockTick()
-                // Wake just after the next minute boundary. Not an animation: one check a minute.
-                delay(60_000L - System.currentTimeMillis() % 60_000L + 200L)
+            val stopBattery = watchBattery(context) { state.battery = it }
+            try {
+                while (true) {
+                    state.now = LocalDateTime.now()
+                    state.battery = readBattery(context)
+                    actions.clockTick()
+                    // Wake just after the next minute boundary. Not an animation: one check a minute.
+                    delay(60_000L - System.currentTimeMillis() % 60_000L + 200L)
+                }
+            } finally {
+                stopBattery()
             }
         }
     }
@@ -193,7 +198,6 @@ fun HomeScreen(state: HomeState, actions: HomeActions, backup: BackupActions) {
                     )
                 }
             }
-            ShelfTabs(state.tab, actions::selectTab, state.miniPose, Modifier.padding(top = 6.dp))
             val items = remember(data, state.tab) { ShelfBuilder.build(data.books, data.manga, state.tab, data.nowMs) }
             Shelf(
                 items = items,
@@ -213,7 +217,10 @@ fun HomeScreen(state: HomeState, actions: HomeActions, backup: BackupActions) {
                 onSeries = actions::showSeries,
                 onFullRefresh = actions::fullRefresh,
                 onPictureSettled = actions::pictureSettled,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).padding(top = 6.dp),
+                tab = state.tab,
+                onTab = actions::selectTab,
+                miniPose = state.miniPose,
             )
             Dock(state.dock, actions::openApp, actions::pickDock)
         }
