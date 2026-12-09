@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -38,9 +37,8 @@ private val BAR_W = 11.dp
  */
 @Composable
 fun TodayCard(data: HomeData, onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(10.dp)
     Row(
-        modifier.outlinedCard(shape).noTapAfterSlop().clickable(role = Role.Button, onClick = onOpen)
+        modifier.outlinedCard().noTapAfterSlop().clickable(role = Role.Button, onClick = onOpen)
             .padding(horizontal = 10.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {

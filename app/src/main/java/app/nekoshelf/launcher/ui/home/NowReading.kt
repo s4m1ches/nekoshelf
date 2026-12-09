@@ -46,7 +46,6 @@ import java.io.File
 import kotlin.math.roundToInt
 
 private val CoverShape = androidx.compose.foundation.shape.RoundedCornerShape(2.dp)
-private val CardShape10 = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)
 private val LabelShape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
 private val ButtonShape = androidx.compose.foundation.shape.RoundedCornerShape(9.dp)
 private val COVER_W = 50.dp
@@ -72,7 +71,7 @@ fun NowReading(
 ) {
     Box(modifier) {
         Column(
-            Modifier.fillMaxSize().padding(top = CARD_TOP).outlinedCard(CardShape10)
+            Modifier.fillMaxSize().padding(top = CARD_TOP).outlinedCard()
                 .then(if (book != null) Modifier.noTapAfterSlop().clickable { onBook(book) } else Modifier)
                 .padding(start = 10.dp, end = 10.dp, top = 16.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),

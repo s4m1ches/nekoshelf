@@ -27,7 +27,11 @@ internal val CardBorder = 2.dp
 internal val ScreenPadding = 12.dp
 internal val Grey = Color(0xFF555555)
 
-internal fun Modifier.outlinedCard(shape: RoundedCornerShape = CardShape): Modifier =
+/** A card in the hand-drawn ink frame (see [inkFrame]). */
+internal fun Modifier.outlinedCard(): Modifier = inkFrame(FrameKind.CARD)
+
+/** The plain code-drawn card, for small things repeated many times (the all-apps grid cells). */
+internal fun Modifier.plainCard(shape: RoundedCornerShape = CardShape): Modifier =
     this.clip(shape).background(Color.White).border(CardBorder, Color.Black, shape)
 
 internal fun serif(sizeSp: Float, bold: Boolean = false, color: Color = Color.Black): TextStyle = TextStyle(

@@ -38,6 +38,7 @@ import app.nekoshelf.launcher.ui.home.ScreenPadding
 import app.nekoshelf.launcher.ui.home.ShelfNav
 import app.nekoshelf.launcher.ui.home.noTapAfterSlop
 import app.nekoshelf.launcher.ui.home.outlinedCard
+import app.nekoshelf.launcher.ui.home.plainCard
 import app.nekoshelf.launcher.ui.home.serif
 import app.nekoshelf.launcher.ui.home.swipes
 
@@ -115,7 +116,7 @@ fun AllAppsScreen(
 private fun RowScope.AppCell(app: AppEntry, onOpen: (AppEntry) -> Unit, onDetails: (AppEntry) -> Unit) {
     Box(Modifier.weight(1f).padding(horizontal = 3.dp)) {
         Column(
-            Modifier.fillMaxWidth().height(CELL_HEIGHT).outlinedCard()
+            Modifier.fillMaxWidth().height(CELL_HEIGHT).plainCard()
                 .noTapAfterSlop()
                 .combinedClickable(role = Role.Button, onLongClick = { onDetails(app) }, onClick = { onOpen(app) })
                 .padding(horizontal = 3.dp, vertical = 6.dp),
