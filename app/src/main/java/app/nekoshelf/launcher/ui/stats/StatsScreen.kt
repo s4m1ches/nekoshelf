@@ -48,11 +48,14 @@ import app.nekoshelf.launcher.ui.home.serif
 import app.nekoshelf.launcher.ui.home.statsLine
 import app.nekoshelf.launcher.ui.home.swipes
 import java.time.LocalDate
-
-/** The five intensity levels, lightest (no reading) to darkest (the year's longest day). */
-internal val HeatGreys = listOf(Color(0xFFFFFFFF), Color(0xFFC8C8C8), Color(0xFF969696), Color(0xFF5A5A5A), Color(0xFF000000))
+import app.nekoshelf.launcher.domain.Mood
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 private val LABEL_W = 24.dp
+private val ArrowShape = RoundedCornerShape(8.dp)
+private val CloseShape = RoundedCornerShape(9.dp)
 private val GAP = 1.dp
 /** Rows are taller than columns (53 columns leave the grid short on a portrait screen). */
 private const val ROW_RATIO = 1.5f
@@ -68,13 +71,13 @@ internal fun statsYears(books: List<DayStat>, manga: List<DayStat>, currentYear:
  * The year's reading: four overview tiles, the heatmaps «Книги» and «Манга» GitHub style (one
  * column per week and 7 rows, Monday first; 53 columns, 54 in a leap year starting on Sunday;
  * five grey levels, month labels on top, the year's totals underneath), then hours per month
- * and minutes per weekday. Two catgirls, new ones each time the screen opens, stand by the
- * tiles and the charts. [nav] pages the years (page 0 = oldest).
+ * and minutes per weekday, with the mascot in the same [mood] as on the home screen. Levels and
+ * manga are screentones. [nav] pages the years (page 0 = oldest).
  * Back, «Закрыть» or a swipe down returns home; swipes sideways, ‹ › and the hardware page keys
  * change the year. No animation.
  */
 @Composable
-fun StatsScreen(data: HomeData, nav: ShelfNav, onDismiss: () -> Unit) {
+fun StatsScreen(data: HomeData, nav: ShelfNav, mood: Mood, streak: Int, onDismiss: () -> Unit) {
     BackHandler(onBack = onDismiss)
     val years = remember(data.bookDays, data.mangaDays, data.today) { statsYears(data.bookDays, data.mangaDays, data.today.year) }
     SideEffect {
@@ -94,8 +97,13 @@ fun StatsScreen(data: HomeData, nav: ShelfNav, onDismiss: () -> Unit) {
                 modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             YearPager(year, index > 0, index < years.size - 1, { nav.prev() }, { nav.next() })
-            Box(Modifier.outlinedCard().clickable(role = Role.Button, onClick = onDismiss).padding(horizontal = 14.dp, vertical = 6.dp)) {
-                Text(stringResource(R.string.close), style = serif(15f, bold = true))
+            Box(
+                Modifier.padding(start = 8.dp, bottom = 3.dp).drawBehind {
+                    drawRoundRect(Color.Black, Offset(0f, 3.dp.toPx()), this.size, CornerRadius(9.dp.toPx()))
+                }.clip(CloseShape).background(Color.White).border(2.5.dp, Color.Black, CloseShape)
+                    .clickable(role = Role.Button, onClick = onDismiss).padding(horizontal = 12.dp, vertical = 5.dp),
+            ) {
+                Text(stringResource(R.string.close), style = serif(14f, bold = true))
             }
         }
         OverviewTiles(overview, currentYear = year == data.today.year)
@@ -110,7 +118,7 @@ fun StatsScreen(data: HomeData, nav: ShelfNav, onDismiss: () -> Unit) {
             note = if (data.mangaBackfilled && data.mangaDays.any { it.day.year == year }) stringResource(R.string.stats_manga_backfilled) else null,
             unavailable = if (data.mangaLoaded && !data.mangaAvailable) stringResource(mangaUnavailableText(data.mangaInstalled)) else null,
         )
-        ChartsCard(overview, year, data.today, Modifier.padding(top = 8.dp).weight(1f))
+        ChartsCard(overview, year, data.today, mood, streak, Modifier.padding(top = 8.dp).weight(1f))
     }
 }
 
@@ -125,11 +133,15 @@ private fun YearPager(year: Int, hasPrev: Boolean, hasNext: Boolean, onPrev: () 
 
 @Composable
 private fun YearArrow(glyph: String, enabled: Boolean, label: String, onClick: () -> Unit) {
+    val ink = if (enabled) Color.Black else Color(0xFFAAAAAA)
     Box(
-        Modifier.size(width = 44.dp, height = 44.dp).clickable(enabled = enabled, onClickLabel = label, role = Role.Button, onClick = onClick),
+        Modifier.size(44.dp).clickable(enabled = enabled, onClickLabel = label, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(glyph, style = serif(26f, bold = true, color = if (enabled) Color.Black else Color(0xFFAAAAAA)), modifier = Modifier.offset(y = (-3).dp))
+        Box(Modifier.size(32.dp).clip(ArrowShape).background(Color.White).border(2.dp, ink, ArrowShape), contentAlignment = Alignment.Center) {
+            // Literata's guillemets sit low on the line: lift them to the box's optical centre.
+            Text(glyph, style = serif(20f, bold = true, color = ink), modifier = Modifier.offset(y = (-2).dp))
+        }
     }
 }
 
@@ -189,7 +201,7 @@ private fun HeatSection(
                             val (c, r) = YearGrid.cell(date)
                             val topLeft = Offset(c * p, r * rp)
                             val size = Size(w, h)
-                            drawRect(HeatGreys[level], topLeft, size)
+                            screentone(heatTone(level), topLeft, size)
                             drawRect(OUTLINE, topLeft, size, style = hair)
                             if (date == today) {
                                 drawRoundRect(
@@ -215,9 +227,7 @@ private fun HeatSection(
 private fun Legend() {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.stats_less), style = serif(10f, color = Grey))
-        HeatGreys.forEach { c ->
-            Box(Modifier.padding(start = 3.dp).size(11.dp).background(c).border(1.dp, Color(0xFF969696)))
-        }
+        (0..4).forEach { level -> ToneSwatch(heatTone(level), 11.dp, Modifier.padding(start = 3.dp)) }
         Text(stringResource(R.string.stats_more), style = serif(10f, color = Grey), modifier = Modifier.padding(start = 4.dp))
     }
 }

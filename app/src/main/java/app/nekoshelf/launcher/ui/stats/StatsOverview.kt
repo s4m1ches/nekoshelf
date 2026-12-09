@@ -32,13 +32,18 @@ import app.nekoshelf.launcher.ui.home.durationText
 import app.nekoshelf.launcher.ui.home.outlinedCard
 import app.nekoshelf.launcher.ui.home.serif
 import java.time.LocalDate
+import app.nekoshelf.launcher.ui.home.moodPicture
+import app.nekoshelf.launcher.ui.home.moodLine
+import app.nekoshelf.launcher.ui.home.SpeechBubble
+import app.nekoshelf.launcher.domain.Mood
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
 
-/** Manga's share of a stacked bar; books are black. */
-private val MangaGrey = Color(0xFF969696)
 private val TILE_HEIGHT = 56.dp
-private val TILE_DECOR_WIDTH = 48.dp
-private val CHART_DECOR_WIDTH = 64.dp
-private val CHART_DECOR_MAX = 120.dp
+private val MASCOT_COLUMN = 96.dp
 
 /** Russian noun form for [n]: 1 день, 2 дня, 5 дней, 11 дней, 21 день. */
 internal fun <T> russianPlural(n: Int, one: T, few: T, many: T): T {
@@ -92,11 +97,11 @@ private fun Tile(value: String, caption: String, modifier: Modifier) {
 
 /**
  * Hours per month (books black, manga grey on top) and average minutes per weekday, side by
- * side with the same bar pitch. The current
+ * side with the same bar pitch, and the mascot in [mood] with her line at the right. The current
  * month and weekday are labelled in bold for the current year.
  */
 @Composable
-internal fun ChartsCard(o: YearOverview, year: Int, today: LocalDate, modifier: Modifier = Modifier) {
+internal fun ChartsCard(o: YearOverview, year: Int, today: LocalDate, mood: Mood, streak: Int, modifier: Modifier = Modifier) {
     val current = year == today.year
     val months = stringArrayResource(R.array.months_short)
     val weekdays = stringArrayResource(R.array.weekdays_short)
@@ -108,8 +113,8 @@ internal fun ChartsCard(o: YearOverview, year: Int, today: LocalDate, modifier: 
         Column(Modifier.weight(12f).fillMaxHeight()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.stats_by_month), style = serif(13f, bold = true), maxLines = 1, modifier = Modifier.weight(1f))
-                Swatch(Color.Black, stringResource(R.string.stats_legend_books))
-                Swatch(MangaGrey, stringResource(R.string.stats_legend_manga))
+                Swatch(heatTone(4), stringResource(R.string.stats_legend_books))
+                Swatch(MangaTone, stringResource(R.string.stats_legend_manga))
             }
             Bars(
                 stacks = o.months.map { it.bookSeconds to it.mangaSeconds },
@@ -140,18 +145,27 @@ internal fun ChartsCard(o: YearOverview, year: Int, today: LocalDate, modifier: 
                 modifier = Modifier.weight(1f),
             )
         }
+        Column(Modifier.padding(start = 8.dp).width(MASCOT_COLUMN).fillMaxHeight()) {
+            val line = moodLine(mood, streak)
+            SpeechBubble(line, null, tailX = 44.dp, titleSize = 11f, modifier = Modifier.fillMaxWidth())
+            Image(
+                painterResource(moodPicture(mood)), contentDescription = line,
+                contentScale = ContentScale.Fit, alignment = Alignment.BottomCenter,
+                modifier = Modifier.fillMaxWidth().weight(1f),
+            )
+        }
     }
 }
 
 @Composable
-private fun Swatch(color: Color, label: String) {
-    Box(Modifier.padding(start = 6.dp).size(9.dp).background(color).border(1.dp, Color.Black))
+private fun Swatch(tone: Tone, label: String) {
+    ToneSwatch(tone, 9.dp, Modifier.padding(start = 6.dp))
     Text(label, style = serif(10f, color = Grey), maxLines = 1, modifier = Modifier.padding(start = 3.dp))
 }
 
 /**
  * One column per value: its number on top, a stacked bar (first part black at the bottom, the
- * second grey above it) scaled to the tallest, a shared baseline and the label underneath. An
+ * second in the manga screentone above it) scaled to the tallest, a shared baseline and the label underneath. An
  * empty column shows only the baseline.
  */
 @Composable
@@ -164,8 +178,8 @@ private fun Bars(stacks: List<Pair<Long, Long>>, tops: List<String>, labels: Lis
                     val room = maxHeight - 13.dp
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(tops.getOrElse(i) { "" }, style = serif(9f, bold = i == highlight), maxLines = 1, softWrap = false)
-                        Bar(grey, max, room, MangaGrey)
-                        Bar(black, max, room, Color.Black)
+                        Bar(grey, max, room, MangaTone)
+                        Bar(black, max, room, heatTone(4))
                     }
                 }
                 Box(Modifier.fillMaxWidth().height(1.dp).background(Color.Black))
@@ -179,8 +193,10 @@ private fun Bars(stacks: List<Pair<Long, Long>>, tops: List<String>, labels: Lis
 }
 
 @Composable
-private fun Bar(value: Long, max: Long, room: Dp, color: Color) {
+private fun Bar(value: Long, max: Long, room: Dp, tone: Tone) {
     if (value <= 0L || room <= 0.dp) return
     val h = (room * (value.toFloat() / max)).coerceAtLeast(2.dp)
-    Box(Modifier.fillMaxWidth(0.62f).height(h).background(color, RoundedCornerShape(topStart = 1.dp, topEnd = 1.dp)))
+    Canvas(Modifier.fillMaxWidth(0.62f).height(h).border(if (tone.ink != null) 1.dp else 0.dp, Color.Black)) {
+        screentone(tone, Offset.Zero, size)
+    }
 }

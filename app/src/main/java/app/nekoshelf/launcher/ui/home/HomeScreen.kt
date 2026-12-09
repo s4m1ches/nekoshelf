@@ -225,6 +225,8 @@ fun HomeScreen(state: HomeState, actions: HomeActions, backup: BackupActions) {
             Overlay.Stats -> StatsScreen(
                 data = data,
                 nav = state.statsNav,
+                mood = mood,
+                streak = streak,
                 onDismiss = actions::closeOverlay,
             )
             Overlay.About -> AboutDialog(onDismiss = actions::closeOverlay)
