@@ -30,6 +30,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -138,8 +141,9 @@ fun ShelfTabs(tab: ShelfTab, onTab: (ShelfTab) -> Unit, modifier: Modifier = Mod
 
 /**
  * The bookcase: [picture] (veiled) inside, two shelves of [COVERS_PER_ROW] covers, paged (swipe,
- * ‹ ›, hardware keys via [nav]). Every item is a cover with a badge; a series is one cover — its
- * [seriesFront] volume — with two edges behind it, and opens [onSeries]. A long press on the page
+ * ‹ ›, hardware keys via [nav]). Every item is a cover standing on its shelf (page block and
+ * shadows, see BookVolume.kt) with a badge; a series is one cover — its [seriesFront] volume —
+ * with two volumes behind it, and opens [onSeries]. A long press on the page
  * counter is a full e-ink refresh. [onPictureSettled] fires once the picture is drawn or failed.
  */
 @Composable
@@ -190,7 +194,7 @@ fun Shelf(
                             horizontalArrangement = Arrangement.spacedBy(d(COVER_GAP)),
                         ) {
                             row.forEach { item ->
-                                ShelfCover(item, d(COVER_W), d(COVER_H), bookCovers, mangaCovers, onBook, onManga, onSeries)
+                                ShelfCover(item, d(COVER_W), d(COVER_H), bookCovers, mangaCovers, onBook, onManga, onSeries, volumeK = k)
                             }
                         }
                     }
@@ -238,6 +242,8 @@ internal fun ShelfCover(
     onBook: (Book) -> Unit,
     onManga: (Manga) -> Unit,
     onSeries: (SeriesGroup) -> Unit,
+    /** dp per bookcase-frame dp; 0 draws a flat cover (the series sheet), else it stands with volume. */
+    volumeK: Float = 0f,
 ) {
     val (file, title, onClick) = when (item) {
         is BookItem -> Triple(bookCovers[item.book.file], item.book.title) { onBook(item.book) }
@@ -247,8 +253,16 @@ internal fun ShelfCover(
             Triple(front?.let { bookCovers[it.file] }, front?.title ?: item.name) { onSeries(item) }
         }
     }
-    Box(Modifier.size(width, height).noTapAfterSlop().clickable(onClick = onClick)) {
-        if (item is SeriesGroup) {
+    val volume = if (volumeK > 0f) {
+        Modifier.drawBehind {
+            val unit = volumeK * density
+            val cover = Rect(Offset.Zero, size)
+            if (item is SeriesGroup) seriesStack(cover, unit)
+            bookVolume(cover, unit)
+        }
+    } else Modifier
+    Box(Modifier.size(width, height).then(volume).noTapAfterSlop().clickable(onClick = onClick)) {
+        if (item is SeriesGroup && volumeK <= 0f) {
             listOf(6.dp, 3.dp).forEach { o ->
                 Box(Modifier.offset(o, -o).size(width, height).background(Color.White).border(1.5.dp, Color.Black, RoundedCornerShape(2.dp)))
             }
