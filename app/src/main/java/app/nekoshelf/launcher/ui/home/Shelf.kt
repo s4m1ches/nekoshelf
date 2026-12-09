@@ -41,15 +41,15 @@ import androidx.compose.ui.unit.min
 import app.nekoshelf.launcher.R
 import app.nekoshelf.launcher.domain.Book
 import app.nekoshelf.launcher.domain.BookItem
-import app.nekoshelf.launcher.domain.COVER_SLOTS
 import app.nekoshelf.launcher.domain.Manga
 import app.nekoshelf.launcher.domain.MangaItem
 import app.nekoshelf.launcher.domain.SeriesGroup
 import app.nekoshelf.launcher.domain.ShelfItem
 import app.nekoshelf.launcher.domain.ShelfTab
-import app.nekoshelf.launcher.domain.gapBetween
-import app.nekoshelf.launcher.domain.shelfPages
-import app.nekoshelf.launcher.domain.slotWidth
+import app.nekoshelf.launcher.domain.COVERS_PER_ROW
+import app.nekoshelf.launcher.domain.SHELF_ROWS
+import app.nekoshelf.launcher.domain.coverPages
+import app.nekoshelf.launcher.domain.seriesFront
 import java.io.File
 
 /** The shelf's page position, shared with the hardware-key handler. Paging is instant. */
@@ -100,8 +100,7 @@ private val MAX_BOOK = 150.dp
 private const val COVER_RATIO = 1.45f
 private val SHELF_INSET = 6.dp
 /** Layout units per slot: the gap where a series meets another unit is one unit, a third of a spine. */
-private const val UNITS_PER_SLOT = 3
-private const val GAP_UNITS = 1
+private const val COVER_SLOTS = 3
 
 /**
  * Rows of books on planks, as many rows as fit, paged (swipe, ‹ ›, hardware keys via [nav]).
@@ -124,13 +123,9 @@ fun Shelf(
     BoxWithConstraints(modifier.fillMaxWidth().swipes(onLeft = { nav.next() }, onRight = { nav.prev() })) {
         val extras = PLANK + LABEL + ROW_GAP
         val avail = maxHeight - PAGER
-        val rows = ((avail / (MIN_BOOK + extras)).toInt()).coerceAtLeast(1)
-        val bookH = min(MAX_BOOK, avail / rows - extras).coerceAtLeast(40.dp)
-        val slotW = bookH / COVER_RATIO / COVER_SLOTS
-        val innerW = maxWidth - ScreenPadding * 2 - SHELF_INSET * 2
-        val units = (innerW / (slotW / UNITS_PER_SLOT)).toInt().coerceAtLeast(COVER_SLOTS * UNITS_PER_SLOT)
-
-        val pages = remember(items, units, rows) { shelfPages(items, units, rows, UNITS_PER_SLOT, GAP_UNITS) }
+        val bookH = min(MAX_BOOK, avail / SHELF_ROWS - extras).coerceAtLeast(40.dp)
+        val slotW = (maxWidth - ScreenPadding * 2 - SHELF_INSET * 2) / (COVERS_PER_ROW * COVER_SLOTS)
+        val pages = remember(items) { coverPages(items) }
         SideEffect {
             nav.pageCount = pages.size.coerceAtLeast(1)
             if (nav.page >= nav.pageCount) nav.page = nav.pageCount - 1
@@ -167,31 +162,20 @@ private fun ShelfRow(
     onBook: (Book) -> Unit,
     onManga: (Manga) -> Unit,
 ) {
-    val gapW = slotW / UNITS_PER_SLOT * GAP_UNITS
     Column(Modifier.fillMaxWidth().padding(horizontal = ScreenPadding)) {
         Row(Modifier.padding(horizontal = SHELF_INSET).height(bookH), verticalAlignment = Alignment.Bottom) {
-            row.forEachIndexed { i, unit ->
-                if (i > 0 && gapBetween(row[i - 1], unit)) Spacer(Modifier.width(gapW))
+            row.forEach { unit ->
                 when (unit) {
-                    is BookItem -> BookOnShelf(unit, unit.book.title, slotW, bookH, bookCovers, onBook, standalone = true)
-                    is MangaItem -> MangaOnShelf(unit, slotW, bookH, mangaCovers, onManga)
-                    is SeriesGroup -> unit.items.forEach {
-                        val b = it.book
-                        BookOnShelf(it, spineTitle(b.title, unit.name, b.seriesIndex), slotW, bookH, bookCovers, onBook)
+                    is BookItem -> BookOnShelf(unit.copy(asCover = true), unit.book.title, slotW, bookH, bookCovers, onBook, standalone = true)
+                    is MangaItem -> MangaOnShelf(unit.copy(asCover = true), slotW, bookH, mangaCovers, onManga)
+                    is SeriesGroup -> unit.items.getOrNull(seriesFront(unit))?.let {
+                        BookOnShelf(it.copy(asCover = true), it.book.title, slotW, bookH, bookCovers, onBook)
                     }
                 }
             }
         }
         Plank()
-        Row(Modifier.padding(horizontal = SHELF_INSET).height(LABEL)) {
-            row.forEachIndexed { i, unit ->
-                if (i > 0 && gapBetween(row[i - 1], unit)) Spacer(Modifier.width(gapW))
-                val w = slotW * slotWidth(unit)
-                Box(Modifier.width(w).fillMaxHeight().padding(top = 2.dp, end = 2.dp)) {
-                    if (unit is SeriesGroup) SeriesLabel(unit.name)
-                }
-            }
-        }
+        Spacer(Modifier.height(LABEL))
     }
 }
 
