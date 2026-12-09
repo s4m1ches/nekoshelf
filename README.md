@@ -2,18 +2,18 @@
 
 Лаунчер для Android e-ink ридеров: полка книг KOReader, статистика, «Сейчас читаю», мост к манга-приложению и бэкап в Google Drive. Сделан под Meebook E6, но не привязан к нему.
 
-*English summary: an Android launcher for e-ink readers, built around KOReader. It has a bookshelf, reading statistics, "now reading", a bridge to the Nekoshelf Manga app (a Komikku fork reworked for e-ink), an e-ink-friendly UI, Google Drive backup/restore and optional catgirl decor. Install: grab both APKs from [Releases](https://github.com/s4m1ches/nekoshelf/releases/latest), install Nekoshelf Manga first, then the launcher, and just sign in to Google for backups — no setup needed. Self-builds need their own OAuth client. Tested on the Meebook E6. Apache-2.0. Not affiliated with Meebook.*
+*English summary: an Android launcher for e-ink readers, built around KOReader. It has a bookshelf, reading statistics, "now reading", a bridge to the Nekoshelf Manga app (a Komikku fork reworked for e-ink), an e-ink-friendly UI in a manga style with a catgirl mascot, and Google Drive backup/restore. Install: grab both APKs from [Releases](https://github.com/s4m1ches/nekoshelf/releases/latest), install Nekoshelf Manga first, then the launcher, and just sign in to Google for backups — no setup needed. Self-builds need their own OAuth client. Tested on the Meebook E6. Apache-2.0. Not affiliated with Meebook.*
 
 Проекты: **Nekoshelf Launcher** (этот репозиторий), [**Nekoshelf Manga**](https://github.com/s4m1ches/nekoshelf-manga) (форк [Komikku](https://github.com/komikku-app/komikku), переделанный под e-ink: без анимаций, чёрно-белый, списки листаются страницами), **Nekoshelf KOReader Kit** (`koreader-kit/`).
 
 ## Скриншоты
 
 <p>
-<img src="docs/screenshots/home.png" width="32%" alt="Главный экран: часы, статистика за день и неделю, «Сейчас читаю», полка">
+<img src="docs/screenshots/home.png" width="32%" alt="Главный экран: маскот, «Сегодня», «Сейчас читаю», шкаф с обложками">
 <img src="docs/screenshots/stats.png" width="32%" alt="Статистика чтения: итоги года, карта дней, графики по месяцам и дням недели">
 <img src="docs/screenshots/backup.png" width="32%" alt="Бэкап в Google Диск">
 </p>
-<p><img src="docs/screenshots/shelf.png" width="70%" alt="Полка: серия с подписью, зазор и белый корешок отдельной книги"></p>
+<p><img src="docs/screenshots/shelf.png" width="70%" alt="Шкаф: обложки со значками, серия стопкой, вкладки на крыше"></p>
 
 *Названия и обложки книг на скриншотах размыты.*
 
@@ -30,13 +30,14 @@
 
 ## Возможности
 
-- **Полка** книг из KOReader: обложки читаемых книг, серии с подписью, отдельные книги с белым корешком. Названия берутся из самих EPUB/FB2, даже если KOReader книгу ещё не открывал.
+- **Шкаф** с обложками книг из KOReader и манги: на каждой значок (процент, глава, «новое», «100%»); серия — одна обложка стопкой «т. N/M», по нажатию открываются все её тома. Внутри шкафа — картинка из папки `Pictures`. Названия берутся из самих EPUB/FB2, даже если KOReader книгу ещё не открывал.
 - **Статистика** чтения из базы KOReader: итоги года (время, дни с чтением, среднее, серия подряд), карта дней, графики по месяцам и дням недели.
-- **Сейчас читаю**: быстрый возврат к текущей книге.
+- **Сегодня**: время чтения за день (книги и манга) и столбики недели.
+- **Сейчас читаю**: текущая книга KOReader — страница, сколько осталось, «Продолжить чтение».
 - **Мост «Манга»**: раздел с вашей мангой из Nekoshelf Manga и продолжение чтения оттуда.
-- **E-ink**: без анимаций, чёткие контрасты, управление обновлением экрана.
+- **E-ink**: без анимаций, чёткие контрасты, скринтон вместо серого; долгое нажатие на счётчик страниц — полное обновление экрана.
 - **Бэкап и восстановление в Google Drive**: данные KOReader, раздел «Манга» и книги; доступ `drive.file` (в Drive лежат только файлы самого приложения); по желанию — забор новых книг с Диска (`drive.readonly`).
-- **Кошкодевочки**: необязательный декор.
+- **Маскот** — кошкодевочка в стиле манги: меняет позу и реплику, когда вы читаете несколько дней подряд, дочитали книгу, давно не читали, читаете ночью или садится батарея. Нажатие — статистика, долгое нажатие — «О приложении».
 
 ## Требования
 
