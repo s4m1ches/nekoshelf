@@ -13,8 +13,16 @@ class BookCovers(cacheDir: File, private val heightPx: Int) {
 
     private class Result(val file: File?)
 
+    /** The cover if it was already extracted (this run or an earlier one); never opens the book. */
+    fun cachedOnly(book: File): File? {
+        memo[key(book)]?.let { r -> if (r.file == null || r.file.isFile) return r.file }
+        return extractor.cached(book, heightPx)
+    }
+
+    private fun key(book: File) = "${book.path}|${book.lastModified()}"
+
     fun cover(book: File): File? {
-        val key = "${book.path}|${book.lastModified()}"
+        val key = key(book)
         memo[key]?.let { r -> if (r.file == null || r.file.isFile) return r.file }
         val f = extractor.cover(book, heightPx)
         memo[key] = Result(f)

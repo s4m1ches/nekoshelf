@@ -133,4 +133,17 @@ class CoverExtractorTest {
         val second = ex.cover(e, 100)
         assertEquals(first.path, second!!.path)
     }
+
+    @Test fun cachedDoesNotOpenTheBook() {
+        val e = epub("g.epub", opf("""<item id="i" href="p.png" media-type="image/png" properties="cover-image"/>"""),
+            mapOf("OEBPS/p.png" to png(20, 30)))
+        val ex = CoverExtractor(tmp.newFolder("cache"))
+        assertNull(ex.cached(e, 100))
+        val made = ex.cover(e, 100)!!
+        assertEquals(made.path, ex.cached(e, 100)?.path)
+        val mtime = e.lastModified()
+        e.writeBytes(byteArrayOf(1, 2, 3)) // the book is never read by cached()
+        e.setLastModified(mtime)
+        assertEquals(made.path, ex.cached(e, 100)?.path)
+    }
 }

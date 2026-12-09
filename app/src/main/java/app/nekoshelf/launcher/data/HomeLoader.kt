@@ -119,13 +119,16 @@ class HomeLoader(
         val t1 = SystemClock.elapsedRealtime()
         onBooks(merge(books, lastManga))
         // A bridge that didn't answer keeps the last good read rather than blanking the shelf.
-        val manga = readManga(books.today, books.nowMs).let { m ->
+        val manga = readManga(books.today).let { m ->
             if (m.failed) lastManga?.takeIf { it.available && !it.failed } ?: m else m
         }
         lastManga = manga
         val t2 = SystemClock.elapsedRealtime()
-        Log.i(TAG, "load: books=${books.books.size} manga=${manga.manga.size}${if (manga.failed) " (bridge failed)" else ""} koreader=${t1 - t0}ms manga=${t2 - t1}ms")
-        merge(books, manga)
+        // Every book is a cover on the shelf: extract the ones not cached yet (slow only the first time).
+        val all = books.copy(covers = allCovers(books))
+        val t3 = SystemClock.elapsedRealtime()
+        Log.i(TAG, "load: books=${books.books.size} manga=${manga.manga.size}${if (manga.failed) " (bridge failed)" else ""} koreader=${t1 - t0}ms manga=${t2 - t1}ms covers=${t3 - t2}ms")
+        merge(all, manga)
     }
 
     /** What the KOReader side contributes. */
@@ -167,12 +170,21 @@ class HomeLoader(
         val bookDb = File(koreaderRoot, "settings/statistics.sqlite3")
         val bookDays = bookDays(bookDb, zone)
         val nowBook = ShelfBuilder.nowReadingBook(books)
-        // Covers only for what is drawn as a cover: in-progress items and the «Сейчас читаю» card.
+        // Books phase: covers already cached, plus the ones read now (extracted at once); the rest
+        // are extracted after the manga phase ([allCovers]), so a first start isn't held up.
         val covers = HashMap<File, File>()
+        books.forEach { b -> bookCovers.cachedOnly(b.file)?.let { covers[b.file] = it } }
         (books.filter { ShelfBuilder.isInProgress(it) } + listOfNotNull(nowBook)).distinct().forEach { b ->
-            bookCovers.cover(b.file)?.let { covers[b.file] = it }
+            if (b.file !in covers) bookCovers.cover(b.file)?.let { covers[b.file] = it }
         }
         return BooksPart(books, bookDays, bookDb.isFile, nowBook, covers, today, nowMs, nowBookSecondsLeft(nowBook, bookDb))
+    }
+
+    /** [b]'s covers plus every other book's, extracting what isn't cached. */
+    private fun allCovers(b: BooksPart): Map<File, File> {
+        val out = HashMap(b.covers)
+        b.books.forEach { book -> if (book.file !in out) bookCovers.cover(book.file)?.let { out[book.file] = it } }
+        return out
     }
 
     private fun nowBookSecondsLeft(nowBook: Book?, db: File): Long? {
@@ -182,7 +194,7 @@ class HomeLoader(
         return secondsLeft(state.pages, state.percent, state.md5?.let { speeds[it] }, speeds.values)
     }
 
-    private fun readManga(today: LocalDate, nowMs: Long): MangaPart {
+    private fun readManga(today: LocalDate): MangaPart {
         // available() first: without «Манга» every bridge call would cost a 300 ms retry.
         val installed = bridge.installed()
         val available = installed && bridge.available()
@@ -196,7 +208,7 @@ class HomeLoader(
         val stats = if (pages > 0 || seconds > 0) s.copy(pagesTotal = pages, secondsTotal = seconds) else s
         val nowManga = ShelfBuilder.nowReadingManga(manga)
         val covers = HashMap<Long, File>()
-        (manga.filter { ShelfBuilder.isInProgress(it, nowMs) } + listOfNotNull(nowManga)).distinct().forEach { m ->
+        manga.forEach { m ->
             mangaCovers.cover(m.id, m.coverVersion)?.let { covers[m.id] = it }
         }
         return MangaPart(installed, true, manga, days, stats, backfilled, nowManga, covers)

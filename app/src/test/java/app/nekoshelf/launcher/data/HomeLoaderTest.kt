@@ -50,6 +50,43 @@ class HomeLoaderTest {
         return root
     }
 
+    /** A KOReader root whose home folder holds one never-opened EPUB with a cover; returns (root, book). */
+    private fun rootWithUnopenedCoveredBook(): Pair<File, File> {
+        val root = koreaderRoot(pages = 1)
+        val books = tmp.newFolder("Books")
+        File(root, "settings.reader.lua").writeText("""return { ["home_dir"] = "${books.path.replace("\\", "/")}" }""")
+        val bmp = android.graphics.Bitmap.createBitmap(20, 30, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF336699.toInt()) }
+        val png = java.io.ByteArrayOutputStream().also { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        val book = File(books, "new.epub")
+        java.util.zip.ZipOutputStream(book.outputStream()).use { z ->
+            fun put(n: String, b: ByteArray) { z.putNextEntry(java.util.zip.ZipEntry(n)); z.write(b); z.closeEntry() }
+            put("META-INF/container.xml", """<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container" version="1.0"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>""".toByteArray())
+            put("OEBPS/content.opf", """<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>New</dc:title></metadata><manifest><item id="i" href="p.png" media-type="image/png" properties="cover-image"/></manifest></package>""".toByteArray())
+            put("OEBPS/p.png", png)
+        }
+        return root to book
+    }
+
+    @Test
+    fun finalLoadHasCoversForUnopenedBooks() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val (root, book) = rootWithUnopenedCoveredBook()
+        var booksPhase: HomeData? = null
+        val result = HomeLoader(context, root).load { booksPhase = it }
+        assertNull(booksPhase!!.bookCovers[book])
+        assertNotNull(result.bookCovers[book])
+    }
+
+    @Test
+    fun booksPhaseUsesCachedCovers() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val (root, book) = rootWithUnopenedCoveredBook()
+        HomeLoader(context, root).load()
+        var booksPhase: HomeData? = null
+        HomeLoader(context, root).load { booksPhase = it }
+        assertNotNull(booksPhase!!.bookCovers[book])
+    }
+
     @Test
     fun loadReturnsTheKoreaderStats() {
         val context = ApplicationProvider.getApplicationContext<Context>()

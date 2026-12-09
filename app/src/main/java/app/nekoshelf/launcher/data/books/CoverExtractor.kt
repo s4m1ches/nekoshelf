@@ -18,10 +18,19 @@ import java.util.zip.ZipFile
  */
 class CoverExtractor(private val cacheDir: File) {
 
+    /** The cover already extracted for [book] at [maxHeightPx], without opening the book; null if none yet. */
+    fun cached(book: File, maxHeightPx: Int): File? = try {
+        outFile(book, maxHeightPx).takeIf { maxHeightPx > 0 && it.isFile && it.length() > 0 }
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun outFile(book: File, maxHeightPx: Int) = File(cacheDir, "cover_${key(book)}_$maxHeightPx.png")
+
     fun cover(book: File, maxHeightPx: Int): File? {
         return try {
             if (maxHeightPx <= 0) return null
-            val out = File(cacheDir, "cover_${key(book)}_$maxHeightPx.png")
+            val out = outFile(book, maxHeightPx)
             if (out.isFile && out.length() > 0) return out
             val bytes = rawCover(book) ?: return null
             val bmp = decode(bytes, maxHeightPx) ?: return null
