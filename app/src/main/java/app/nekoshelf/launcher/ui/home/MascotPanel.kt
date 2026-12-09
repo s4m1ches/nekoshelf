@@ -36,8 +36,8 @@ import app.nekoshelf.launcher.domain.Mood
 import app.nekoshelf.launcher.domain.formatLeft
 import app.nekoshelf.launcher.ui.stats.russianPlural
 
-private val BubbleShape = RoundedCornerShape(18.dp)
-private val BUBBLE_BORDER = 2.5.dp
+/** The tail's white top laps over the bubble's line (4.5 px in the texture) to open into it. */
+private val TAIL_OVERLAP = 2.5.dp
 
 @DrawableRes
 fun moodPicture(m: Mood): Int = when (m) {
@@ -73,7 +73,7 @@ fun SpeechBubble(title: String, subtitle: String?, tailX: Dp, modifier: Modifier
         // The tail's white top covers the bubble's line between its sides.
         Image(
             painterResource(R.drawable.bubble_tail), contentDescription = null,
-            modifier = Modifier.offset(x = tailX, y = -BUBBLE_BORDER).size(20.dp, 14.dp),
+            modifier = Modifier.offset(x = tailX, y = -TAIL_OVERLAP).size(22.dp, 10.dp),
         )
     }
 }

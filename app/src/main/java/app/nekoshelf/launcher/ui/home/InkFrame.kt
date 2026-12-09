@@ -21,16 +21,26 @@ import kotlin.math.roundToInt
 
 /**
  * A hand-drawn ink frame: a square PNG (transparent outside, white inside) cut into nine parts.
- * [cornerPx] — the corner square taken as is; [tilePx] — the piece of each side, from its middle,
- * repeated along the side (never stretched); [innerRadius] — the clip of the content inside the line.
+ * [cornerPx] — the corner square taken as is; [tilePx] — the piece of each side (starting at
+ * [tiles]) repeated along the side (never stretched); [innerRadius] — the clip of the content inside the line.
  * Pixel values are of the texture, drawn 1:1 on xhdpi (see [frameScale]).
  */
-enum class FrameKind(@DrawableRes val res: Int, val cornerPx: Int, val tilePx: Int, val innerRadius: Dp) {
-    CARD(R.drawable.frame_card, 32, 16, 12.dp),
-    /** Thicker, with its drop shadow (bottom right) in the texture. */
-    BUTTON(R.drawable.frame_button, 32, 16, 9.dp),
+enum class FrameKind(
+    @DrawableRes val res: Int,
+    val cornerPx: Int,
+    val tilePx: Int,
+    /** Where each side's repeated piece starts in the texture: top, bottom (x), left, right (y). */
+    val tiles: List<Int>,
+    val innerRadius: Dp,
+) {
+    // Numbers measured by Maskot/prep.py (frames_round2d), which also straightens each side's line
+    // between the corners and eases each corner into it (the hand-drawn part lives in the
+    // corners), so the repeated pieces join without seams or steps.
+    CARD(R.drawable.frame_card, 26, 24, listOf(298, 298, 298, 298), 9.dp),
+    /** With its drop shadow (bottom right) in the texture. */
+    BUTTON(R.drawable.frame_button, 34, 24, listOf(127, 127, 127, 127), 10.dp),
     /** The speech bubble; its tail is a separate picture, `bubble_tail`. */
-    BUBBLE(R.drawable.bubble, 36, 16, 16.dp),
+    BUBBLE(R.drawable.bubble, 40, 24, listOf(269, 269, 269, 269), 14.dp),
 }
 
 /** (offset, width) of the tiles along a side of [length] px, [tile] px each, the last one cut. */
@@ -57,11 +67,11 @@ fun Modifier.inkFrame(kind: FrameKind = FrameKind.CARD): Modifier = composed {
     drawBehind {
         val r = kind.innerRadius.toPx()
         drawRoundRect(Color.White, cornerRadius = CornerRadius(r, r))
-        drawNineSlice(image, kind.cornerPx, kind.tilePx, frameScale(density))
+        drawNineSlice(image, kind.cornerPx, kind.tilePx, kind.tiles, frameScale(density))
     }.clip(shape)
 }
 
-private fun DrawScope.drawNineSlice(image: ImageBitmap, cornerPx: Int, tilePx: Int, scale: Float) {
+private fun DrawScope.drawNineSlice(image: ImageBitmap, cornerPx: Int, tilePx: Int, tiles: List<Int>, scale: Float) {
     val w = size.width.roundToInt()
     val h = size.height.roundToInt()
     val iw = image.width
@@ -81,18 +91,17 @@ private fun DrawScope.drawNineSlice(image: ImageBitmap, cornerPx: Int, tilePx: I
     part(iw - c, 0, c, c, w - dc, 0, dc, dc)
     part(0, ih - c, c, c, 0, h - dc, dc, dc)
     part(iw - c, ih - c, c, c, w - dc, h - dc, dc, dc)
-    // Sides: a [tilePx] piece from the middle of each, repeated.
+    // Sides: each side's [tilePx] piece, repeated.
     val dt = (tilePx * scale).roundToInt().coerceAtLeast(1)
-    val sxMid = (iw - tilePx) / 2
-    val syMid = (ih - tilePx) / 2
+    val (top, bottom, left, right) = tiles
     for ((off, len) in tileSpans(w - 2 * dc, dt)) {
         val sw = (len / scale).roundToInt().coerceIn(1, tilePx)
-        part(sxMid, 0, sw, c, dc + off, 0, len, dc)
-        part(sxMid, ih - c, sw, c, dc + off, h - dc, len, dc)
+        part(top, 0, sw, c, dc + off, 0, len, dc)
+        part(bottom, ih - c, sw, c, dc + off, h - dc, len, dc)
     }
     for ((off, len) in tileSpans(h - 2 * dc, dt)) {
         val sh = (len / scale).roundToInt().coerceIn(1, tilePx)
-        part(0, syMid, c, sh, 0, dc + off, dc, len)
-        part(iw - c, syMid, c, sh, w - dc, dc + off, dc, len)
+        part(0, left, c, sh, 0, dc + off, dc, len)
+        part(iw - c, right, c, sh, w - dc, dc + off, dc, len)
     }
 }
