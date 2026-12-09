@@ -30,20 +30,16 @@ import app.nekoshelf.launcher.device.Eink
 import app.nekoshelf.launcher.device.HeaderPictures
 import app.nekoshelf.launcher.device.Launch
 import app.nekoshelf.launcher.device.StorageAccess
-import app.nekoshelf.launcher.device.Toggles
 import app.nekoshelf.launcher.domain.Book
-import app.nekoshelf.launcher.domain.DecorSpot
 import app.nekoshelf.launcher.domain.SeriesGroup
 import app.nekoshelf.launcher.domain.Manga
 import app.nekoshelf.launcher.domain.RefreshGuard
 import app.nekoshelf.launcher.domain.ShelfTab
-import app.nekoshelf.launcher.domain.pickDecorSpots
 import app.nekoshelf.launcher.ui.backup.BackupController
 import app.nekoshelf.launcher.ui.home.HomeActions
 import app.nekoshelf.launcher.ui.home.HomeScreen
 import app.nekoshelf.launcher.ui.home.HomeState
 import app.nekoshelf.launcher.ui.home.Overlay
-import app.nekoshelf.launcher.ui.home.catgirlDecors
 import app.nekoshelf.launcher.ui.theme.EinkTheme
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -57,17 +53,15 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.time.LocalDate
 import kotlin.coroutines.resume
-import kotlin.random.Random
 
 /**
  * The HOME activity. Every onStart (each return to the home screen) it picks the next header
- * picture and decor, reloads books / manga / stats on Dispatchers.IO and, once that content is
+ * picture, reloads books / manga / stats on Dispatchers.IO and, once that content is
  * on screen, does exactly one e-ink full refresh. While started it listens to «Манга» changes.
  * Hardware page keys page the shelf (or the app grid while all apps is open).
  */
 class MainActivity : ComponentActivity(), HomeActions {
     private lateinit var prefs: SharedPreferences
-    private lateinit var toggles: Toggles
     private lateinit var loader: HomeLoader
     private lateinit var apps: AppsRepository
     private lateinit var pictures: HeaderPictures
@@ -96,10 +90,9 @@ class MainActivity : ComponentActivity(), HomeActions {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = getSharedPreferences("home", Context.MODE_PRIVATE)
-        // v1.1 renamed the decor counter (PREF_DECOR); drop the old key once.
-        if (prefs.contains(PREF_DECOR_OLD)) prefs.edit().remove(PREF_DECOR_OLD).apply()
+        // 1.3 dropped the header decor: forget its counters once.
+        if (prefs.contains(PREF_DECOR) || prefs.contains(PREF_DECOR_OLD)) prefs.edit().remove(PREF_DECOR).remove(PREF_DECOR_OLD).apply()
         Log.i(TAG, "page keys: HAOQING_PAGE_UP=$HAOQING_PAGE_UP HAOQING_PAGE_DOWN=$HAOQING_PAGE_DOWN")
-        toggles = Toggles(this)
         loader = HomeLoader(this)
         apps = AppsRepository(this, prefs)
         pictures = HeaderPictures(File(Environment.getExternalStorageDirectory(), "Pictures"), prefs)
@@ -114,7 +107,7 @@ class MainActivity : ComponentActivity(), HomeActions {
             state.nav.page = 0
         }
         setContent {
-            EinkTheme { HomeScreen(state, toggles, this, backup) }
+            EinkTheme { HomeScreen(state, this, backup) }
         }
     }
 
@@ -124,7 +117,6 @@ class MainActivity : ComponentActivity(), HomeActions {
         // Back from Google's sign-in UI: stay on the backup screen.
         if (!backup.signInPending) state.overlay = null
         backup.onStart()
-        state.decors = nextDecors()
         observer = loader.bridge.registerObserver { quietRefresh() }
         state.needsPermission = !hasStorage()
         if (state.needsPermission && !autoAsked) {
@@ -292,12 +284,6 @@ class MainActivity : ComponentActivity(), HomeActions {
         }
         registerReceiver(receiver, filter)
         packageReceiver = receiver
-    }
-
-    private fun nextDecors(): List<DecorSpot> {
-        val (spots, next) = pickDecorSpots(catgirlDecors(assets), prefs.getInt(PREF_DECOR, 0), Random.Default)
-        prefs.edit().putInt(PREF_DECOR, next).apply()
-        return spots
     }
 
     // ---- storage permission (ruling R6) -------------------------------------------------------

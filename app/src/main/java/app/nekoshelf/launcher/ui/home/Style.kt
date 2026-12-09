@@ -71,6 +71,18 @@ internal fun durationText(seconds: Long): String =
     if (seconds < 3600) stringResource(R.string.minutes, (seconds / 60).toInt())
     else stringResource(R.string.hours, (seconds / 3600).toInt())
 
+/** «1 ч 12 мин», «10 мин», «1 ч»: whole minutes, hours shown once there is one. */
+internal fun hoursMinutes(seconds: Long): String {
+    val m = seconds.coerceAtLeast(0) / 60
+    val h = m / 60
+    val rest = m % 60
+    return when {
+        h == 0L -> "$rest мин"
+        rest == 0L -> "$h ч"
+        else -> "$h ч $rest мин"
+    }
+}
+
 /** Thin outlined progress bar, filled black up to [fraction]. */
 @Composable
 internal fun ProgressBar(fraction: Float, modifier: Modifier = Modifier, height: Dp = 6.dp) {
@@ -80,3 +92,9 @@ internal fun ProgressBar(fraction: Float, modifier: Modifier = Modifier, height:
         if (f > 0f) Box(Modifier.fillMaxWidth(f).fillMaxHeight().background(Color.Black))
     }
 }
+
+/** [withPages] ("… N стр. · T") or [timeOnly] ("… T"), see [showsPages]. */
+@Composable
+internal fun statsLine(@StringRes withPages: Int, @StringRes timeOnly: Int, pages: Long, seconds: Long): String =
+    if (showsPages(pages, seconds)) stringResource(withPages, groupDigits(pages), durationText(seconds))
+    else stringResource(timeOnly, durationText(seconds))

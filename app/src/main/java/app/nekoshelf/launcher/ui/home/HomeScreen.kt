@@ -29,9 +29,7 @@ import app.nekoshelf.launcher.apps.AppEntry
 import app.nekoshelf.launcher.backup.BackupStatus
 import app.nekoshelf.launcher.backup.showFailureMark
 import app.nekoshelf.launcher.data.HomeData
-import app.nekoshelf.launcher.device.Toggles
 import app.nekoshelf.launcher.domain.Book
-import app.nekoshelf.launcher.domain.DecorSpot
 import app.nekoshelf.launcher.domain.Manga
 import app.nekoshelf.launcher.domain.SeriesGroup
 import app.nekoshelf.launcher.domain.ShelfBuilder
@@ -45,6 +43,22 @@ import app.nekoshelf.launcher.ui.backup.RestoreDialog
 import app.nekoshelf.launcher.ui.backup.RestoreUi
 import app.nekoshelf.launcher.ui.stats.StatsScreen
 import java.io.File
+import app.nekoshelf.launcher.domain.pickMood
+import app.nekoshelf.launcher.domain.lastReadingDay
+import app.nekoshelf.launcher.domain.StatsCalc
+import app.nekoshelf.launcher.domain.MoodInput
+import app.nekoshelf.launcher.domain.Mood
+import java.time.ZoneId
+import java.time.LocalDateTime
+import kotlinx.coroutines.delay
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 
 /** What covers the home screen, if anything. */
 sealed interface Overlay {
@@ -61,7 +75,9 @@ sealed interface Overlay {
 class HomeState(initialTab: ShelfTab) {
     var data by mutableStateOf(HomeData.empty())
     var picture by mutableStateOf<File?>(null)
-    var decors by mutableStateOf<List<DecorSpot>>(emptyList())
+    /** The time and battery the mascot reacts to; refreshed by the minute tick. */
+    var now by mutableStateOf(LocalDateTime.now())
+    var battery by mutableStateOf<BatteryState?>(null)
     var dock by mutableStateOf<List<AppEntry?>>(emptyList())
     var allApps by mutableStateOf<List<AppEntry>>(emptyList())
     var needsPermission by mutableStateOf(false)
@@ -100,60 +116,79 @@ interface HomeActions {
     fun pickDock(index: Int)
     fun setDock(index: Int, app: AppEntry)
     fun closeOverlay()
-    /** The header clock ticked (once a minute while started). */
+    /** The minute tick (once a minute while started). */
     fun clockTick()
 }
 
 /**
- * The home screen, top to bottom: header, (storage prompt), stats, «Сейчас читаю», shelf tabs,
- * the paged shelf, the dock. Swipe up anywhere opens all apps. No animations anywhere.
+ * The home screen, top to bottom: (storage prompt), the mascot with her bubble beside «Сегодня»
+ * and «Сейчас читаю», the shelf tabs on the bookcase's top, the bookcase, the dock. Swipe up
+ * anywhere opens all apps. No animations anywhere. While started, a minute tick refreshes the
+ * time and battery the mascot reacts to.
  */
 @Composable
-fun HomeScreen(state: HomeState, toggles: Toggles, actions: HomeActions, backup: BackupActions) {
+fun HomeScreen(state: HomeState, actions: HomeActions, backup: BackupActions) {
     val data = state.data
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                state.now = LocalDateTime.now()
+                state.battery = readBattery(context)
+                actions.clockTick()
+                // Wake just after the next minute boundary. Not an animation: one check a minute.
+                delay(60_000L - System.currentTimeMillis() % 60_000L + 200L)
+            }
+        }
+    }
+    val streak = remember(data.bookDays, data.mangaDays, data.today) {
+        StatsCalc.overview(data.bookDays, data.mangaDays, data.today.year, data.today).currentStreak
+    }
+    val lastDay = remember(data.bookDays, data.mangaDays) { lastReadingDay(data.bookDays, data.mangaDays) }
+    val battery = state.battery
+    val mood = pickMood(
+        MoodInput(
+            hour = state.now.hour,
+            batteryPercent = battery?.percent,
+            charging = battery?.charging ?: false,
+            nowBook = data.nowBook,
+            nowMs = state.now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
+            streak = streak,
+            lastReadingDay = lastDay,
+            today = data.today,
+        ),
+    )
     Box(Modifier.fillMaxSize().background(Color.White)) {
         Column(Modifier.fillMaxSize().swipes(onUp = actions::showAllApps)) {
-            Header(
-                picture = null,
-                decors = state.decors,
-                toggles = toggles,
-                onRefresh = actions::fullRefresh,
-                onPictureSettled = {},
-                onAbout = actions::showAbout,
-                onTick = actions::clockTick,
-                backupFailing = state.backupFailing,
-            )
             if (state.needsPermission) {
                 PermissionCard(actions::requestStorage, Modifier.padding(top = 6.dp))
             }
-            StatsBlock(
-                books = data.bookStats,
-                manga = if (data.mangaAvailable) data.mangaStats else null,
-                mangaInstalled = data.mangaInstalled,
-                mangaLoaded = data.mangaLoaded,
-                mangaFailed = data.mangaFailed,
-                week = data.week,
-                today = data.today,
-                loaded = data.loaded,
-                onOpenStats = actions::showStats,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-            NowReading(
-                book = data.nowBook,
-                bookCover = data.nowBook?.let { data.bookCovers[it.file] },
-                bookSecondsLeft = data.nowBookSecondsLeft,
-                manga = data.nowManga,
-                mangaCover = data.nowManga?.let { data.mangaCovers[it.id] },
-                mangaAvailable = data.mangaAvailable,
-                mangaInstalled = data.mangaInstalled,
-                mangaLoaded = data.mangaLoaded,
-                mangaFailed = data.mangaFailed,
-                loaded = data.loaded,
-                onBook = actions::openBook,
-                onManga = actions::openManga,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-            ShelfTabs(state.tab, actions::selectTab, Modifier.padding(top = 8.dp))
+            Row(Modifier.fillMaxWidth().padding(start = ScreenPadding, end = ScreenPadding, top = 8.dp).height(TOP_ROW)) {
+                MascotPanel(
+                    mood = mood,
+                    streak = streak,
+                    secondsLeft = data.nowBookSecondsLeft,
+                    batteryPercent = battery?.percent,
+                    backupFailing = state.backupFailing,
+                    onTap = actions::showStats,
+                    onLongPress = actions::showAbout,
+                    modifier = Modifier.width(MASCOT_W).fillMaxHeight(),
+                )
+                Column(Modifier.padding(start = 12.dp).weight(1f).fillMaxHeight()) {
+                    TodayCard(data, actions::showStats, Modifier.fillMaxWidth().height(TODAY_H))
+                    NowReading(
+                        book = data.nowBook,
+                        cover = data.nowBook?.let { data.bookCovers[it.file] },
+                        secondsLeft = data.nowBookSecondsLeft,
+                        pages = data.nowBookPages,
+                        loaded = data.loaded,
+                        onBook = actions::openBook,
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                    )
+                }
+            }
+            ShelfTabs(state.tab, actions::selectTab, Modifier.padding(top = 6.dp))
             val items = remember(data, state.tab) { ShelfBuilder.build(data.books, data.manga, state.tab, data.nowMs) }
             Shelf(
                 items = items,
@@ -239,6 +274,10 @@ fun HomeScreen(state: HomeState, toggles: Toggles, actions: HomeActions, backup:
         }
     }
 }
+
+private val TOP_ROW = 266.dp
+private val MASCOT_W = 232.dp
+private val TODAY_H = 96.dp
 
 /** Ruling R6: one line + a button; the button re-requests (or opens app settings if denied for good). */
 @Composable

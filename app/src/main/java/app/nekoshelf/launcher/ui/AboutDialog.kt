@@ -75,8 +75,8 @@ private fun readAsset(context: Context, path: String): String =
     runCatching { context.assets.open(path).bufferedReader(Charsets.UTF_8).use { it.readText() } }.getOrDefault("")
 
 /**
- * «О приложении» (long-press on the clock): the app version, the catgirl decor credits from
- * `assets/catgirls/CREDITS.md`, and the Literata font's OFL notice. Drawn in place over the
+ * «О приложении» (long-press on the mascot): the app version, the mascot credits from
+ * `assets/mascot/CREDITS.md`, and the Literata font's OFL notice. Drawn in place over the
  * home screen like the other overlays (no Dialog window, no animation); fits one screen, no
  * scrolling. Back, «Закрыть» or a swipe down closes it.
  */
@@ -87,7 +87,7 @@ fun AboutDialog(onDismiss: () -> Unit) {
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
     }
-    val credits = remember { parseMarkdown(readAsset(context, "catgirls/CREDITS.md")) }
+    val credits = remember { parseMarkdown(readAsset(context, "mascot/CREDITS.md")) }
     val fontCopyright = remember {
         readAsset(context, "licenses/literata-OFL.txt").lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()
     }

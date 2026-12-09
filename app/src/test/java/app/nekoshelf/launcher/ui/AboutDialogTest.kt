@@ -39,7 +39,7 @@ class AboutDialogTest {
     @Test
     fun theShippedCreditsParseIntoOneRowPerSource() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val text = context.assets.open("catgirls/CREDITS.md").bufferedReader().use { it.readText() }
+        val text = context.assets.open("mascot/CREDITS.md").bufferedReader().use { it.readText() }
         val blocks = parseMarkdown(text)
         val rows = blocks.filterIsInstance<MdBlock.Row>()
         assertEquals(1, rows.size)

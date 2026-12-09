@@ -14,7 +14,8 @@ import androidx.compose.ui.test.performClick
 import app.nekoshelf.launcher.backup.BackupStatus
 import app.nekoshelf.launcher.backup.RestoreItem
 import app.nekoshelf.launcher.backup.RestorePlan
-import app.nekoshelf.launcher.ui.home.HeaderContent
+import app.nekoshelf.launcher.domain.Mood
+import app.nekoshelf.launcher.ui.home.MascotPanel
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
@@ -270,22 +271,18 @@ class BackupScreenTest {
         rule.onNodeWithText("Восстановить").assertDoesNotExist()
     }
 
-    @Test fun headerShowsTheFailureMarkLeftOfTheBattery() {
+    @Test fun mascotBubbleSaysWhenTheBackupFails() {
         val failing = androidx.compose.runtime.mutableStateOf(false)
         rule.setContent {
-            HeaderContent(
-                picture = null, decors = emptyList(), time = "09:14", date = "пятница, 23 октября",
-                wifiOn = false, lightOn = false, battery = 80,
-                onWifi = {}, onWifiLong = {}, onLight = {}, onLightLong = {}, onRefresh = {},
-                backupFailing = failing.value,
+            MascotPanel(
+                mood = Mood.NORMAL, streak = 0, secondsLeft = null, batteryPercent = 80,
+                backupFailing = failing.value, onTap = {}, onLongPress = {},
             )
         }
-        rule.onNodeWithText("80%").assertExists()
-        rule.onNodeWithText("☁︎!").assertDoesNotExist()
+        rule.onNodeWithText("Ещё главу, ня?").assertExists()
+        rule.onNodeWithText("Резервная копия не удалась", substring = true).assertDoesNotExist()
         failing.value = true
-        val mark = rule.onNodeWithText("☁︎!").assertExists().fetchSemanticsNode().boundsInRoot
-        val battery = rule.onNodeWithText("80%").fetchSemanticsNode().boundsInRoot
-        assertTrue("mark $mark must be left of battery $battery", mark.right <= battery.left)
+        rule.onNodeWithText("Резервная копия не удалась", substring = true).assertExists()
     }
 
     // ---- «Забирать новые книги с Диска» ----------------------------------------------------------

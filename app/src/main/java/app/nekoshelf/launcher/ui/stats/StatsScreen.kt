@@ -42,7 +42,6 @@ import app.nekoshelf.launcher.domain.YearGrid
 import app.nekoshelf.launcher.ui.home.Grey
 import app.nekoshelf.launcher.ui.home.ScreenPadding
 import app.nekoshelf.launcher.ui.home.ShelfNav
-import app.nekoshelf.launcher.ui.home.catgirlDecors
 import app.nekoshelf.launcher.ui.home.mangaUnavailableText
 import app.nekoshelf.launcher.ui.home.outlinedCard
 import app.nekoshelf.launcher.ui.home.serif
@@ -85,8 +84,6 @@ fun StatsScreen(data: HomeData, nav: ShelfNav, onDismiss: () -> Unit) {
     val index = nav.page.coerceIn(0, years.size - 1)
     val year = years[index]
     val overview = remember(data.bookDays, data.mangaDays, year, data.today) { StatsCalc.overview(data.bookDays, data.mangaDays, year, data.today) }
-    val context = LocalContext.current
-    val decors = remember { catgirlDecors(context.assets).shuffled().take(2) }
     Column(
         Modifier.fillMaxSize().background(Color.White).padding(ScreenPadding)
             .swipes(onDown = onDismiss, onLeft = { nav.next() }, onRight = { nav.prev() }),
@@ -101,7 +98,7 @@ fun StatsScreen(data: HomeData, nav: ShelfNav, onDismiss: () -> Unit) {
                 Text(stringResource(R.string.close), style = serif(15f, bold = true))
             }
         }
-        OverviewTiles(overview, currentYear = year == data.today.year, decor = decors.getOrNull(0))
+        OverviewTiles(overview, currentYear = year == data.today.year)
         HeatSection(
             title = stringResource(R.string.stats_books),
             days = data.bookDays, year = year, today = data.today,
@@ -113,7 +110,7 @@ fun StatsScreen(data: HomeData, nav: ShelfNav, onDismiss: () -> Unit) {
             note = if (data.mangaBackfilled && data.mangaDays.any { it.day.year == year }) stringResource(R.string.stats_manga_backfilled) else null,
             unavailable = if (data.mangaLoaded && !data.mangaAvailable) stringResource(mangaUnavailableText(data.mangaInstalled)) else null,
         )
-        ChartsCard(overview, year, data.today, decors.getOrNull(1), Modifier.padding(top = 8.dp).weight(1f))
+        ChartsCard(overview, year, data.today, Modifier.padding(top = 8.dp).weight(1f))
     }
 }
 

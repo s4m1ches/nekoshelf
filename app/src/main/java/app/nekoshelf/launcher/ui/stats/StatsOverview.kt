@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.nekoshelf.launcher.R
 import app.nekoshelf.launcher.domain.YearOverview
-import app.nekoshelf.launcher.ui.home.CatgirlDecor
 import app.nekoshelf.launcher.ui.home.Grey
 import app.nekoshelf.launcher.ui.home.durationText
 import app.nekoshelf.launcher.ui.home.outlinedCard
@@ -59,11 +58,10 @@ private fun daysText(n: Int): String =
 
 /**
  * The year in four tiles: time read, reading days, average per reading day, and the streak
- * (the current one with the record for this year, the record alone for a past year). [decor]
- * stands at the row's end.
+ * (the current one with the record for this year, the record alone for a past year).
  */
 @Composable
-internal fun OverviewTiles(o: YearOverview, currentYear: Boolean, decor: String?) {
+internal fun OverviewTiles(o: YearOverview, currentYear: Boolean) {
     Row(
         Modifier.fillMaxWidth().padding(top = 4.dp).height(TILE_HEIGHT),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -78,7 +76,6 @@ internal fun OverviewTiles(o: YearOverview, currentYear: Boolean, decor: String?
         } else {
             Tile(daysText(o.bestStreak), stringResource(R.string.stats_tile_best), Modifier.weight(1f))
         }
-        if (decor != null) CatgirlDecor(decor, height = TILE_HEIGHT, maxWidth = TILE_DECOR_WIDTH)
     }
 }
 
@@ -95,11 +92,11 @@ private fun Tile(value: String, caption: String, modifier: Modifier) {
 
 /**
  * Hours per month (books black, manga grey on top) and average minutes per weekday, side by
- * side with the same bar pitch, and [decor] standing on the baseline at the right. The current
+ * side with the same bar pitch. The current
  * month and weekday are labelled in bold for the current year.
  */
 @Composable
-internal fun ChartsCard(o: YearOverview, year: Int, today: LocalDate, decor: String?, modifier: Modifier = Modifier) {
+internal fun ChartsCard(o: YearOverview, year: Int, today: LocalDate, modifier: Modifier = Modifier) {
     val current = year == today.year
     val months = stringArrayResource(R.array.months_short)
     val weekdays = stringArrayResource(R.array.weekdays_short)
@@ -142,11 +139,6 @@ internal fun ChartsCard(o: YearOverview, year: Int, today: LocalDate, decor: Str
                 highlight = if (current) today.dayOfWeek.value - 1 else -1,
                 modifier = Modifier.weight(1f),
             )
-        }
-        if (decor != null) {
-            BoxWithConstraints(Modifier.fillMaxHeight().width(CHART_DECOR_WIDTH), contentAlignment = Alignment.BottomCenter) {
-                CatgirlDecor(decor, height = minOf(maxHeight, CHART_DECOR_MAX), maxWidth = CHART_DECOR_WIDTH)
-            }
         }
     }
 }

@@ -24,6 +24,7 @@ import app.nekoshelf.launcher.domain.StatsSummary
 import java.io.File
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.math.roundToInt
 
 /** Everything the home screen shows below the header, loaded in one pass. */
 data class HomeData(
@@ -63,6 +64,8 @@ data class HomeData(
     val mangaFailed: Boolean = false,
     /** Estimated time to finish [nowBook]; null without enough reading statistics. */
     val nowBookSecondsLeft: Long? = null,
+    /** [nowBook]'s current page and page count from its sidecar; null when unknown. */
+    val nowBookPages: Pair<Int, Int>? = null,
 ) {
     companion object {
         fun empty(): HomeData = HomeData(
@@ -141,6 +144,7 @@ class HomeLoader(
         val today: LocalDate,
         val nowMs: Long,
         val nowBookSecondsLeft: Long? = null,
+        val nowBookPages: Pair<Int, Int>? = null,
     )
 
     /** What the «Манга» bridge contributes. */
@@ -177,7 +181,7 @@ class HomeLoader(
         (books.filter { ShelfBuilder.isInProgress(it) } + listOfNotNull(nowBook)).distinct().forEach { b ->
             if (b.file !in covers) bookCovers.cover(b.file)?.let { covers[b.file] = it }
         }
-        return BooksPart(books, bookDays, bookDb.isFile, nowBook, covers, today, nowMs, nowBookSecondsLeft(nowBook, bookDb))
+        return BooksPart(books, bookDays, bookDb.isFile, nowBook, covers, today, nowMs, nowBookSecondsLeft(nowBook, bookDb), nowBookPages(nowBook))
     }
 
     /** [b]'s covers plus every other book's, extracting what isn't cached. */
@@ -185,6 +189,13 @@ class HomeLoader(
         val out = HashMap(b.covers)
         b.books.forEach { book -> if (book.file !in out) bookCovers.cover(book.file)?.let { out[book.file] = it } }
         return out
+    }
+
+    private fun nowBookPages(nowBook: Book?): Pair<Int, Int>? {
+        val state = nowBook?.let { Sidecar.read(it.file) } ?: return null
+        val pages = state.pages?.takeIf { it > 0 } ?: return null
+        val percent = state.percent ?: return null
+        return (pages * percent.coerceIn(0.0, 1.0)).roundToInt() to pages
     }
 
     private fun nowBookSecondsLeft(nowBook: Book?, db: File): Long? {
@@ -236,6 +247,7 @@ class HomeLoader(
         mangaBackfilled = m?.backfilled ?: false,
         mangaFailed = m?.failed ?: false,
         nowBookSecondsLeft = b.nowBookSecondsLeft,
+        nowBookPages = b.nowBookPages,
     )
 
     /**

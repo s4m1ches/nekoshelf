@@ -88,6 +88,27 @@ class HomeLoaderTest {
     }
 
     @Test
+    fun nowBookPagesFromSidecar() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val root = koreaderRoot(pages = 1)
+        val books = tmp.newFolder("Books")
+        File(root, "settings.reader.lua").writeText("""return { ["home_dir"] = "${books.path.replace("\\", "/")}" }""")
+        val book = File(books, "a.epub").apply { writeText("x") }
+        val sdr = File(books, "a.sdr").apply { mkdirs() }
+        File(sdr, "metadata.epub.lua").writeText(
+            """return { ["doc_pages"] = 300, ["percent_finished"] = 0.47, ["summary"] = { ["status"] = "reading" } }"""
+        )
+        File(root, "history.lua").writeText("""return { [1] = { ["time"] = 100, ["file"] = "${book.path.replace("\\", "/")}" } }""")
+        assertEquals(141 to 300, HomeLoader(context, root).load().nowBookPages)
+    }
+
+    @Test
+    fun noNowBookNoPages() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertNull(HomeLoader(context, koreaderRoot(pages = 1)).load().nowBookPages)
+    }
+
+    @Test
     fun loadReturnsTheKoreaderStats() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val stats = HomeLoader(context, koreaderRoot(pages = 40)).load().bookStats

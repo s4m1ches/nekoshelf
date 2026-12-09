@@ -18,6 +18,24 @@
     <string name="week_days">пвсчпсв</string>
 
     <!-- «Сейчас читаю» -->
+    <string name="mood_normal">Ещё главу, ня?</string>
+    <string name="mood_streak_one">%d день подряд!</string>
+    <string name="mood_streak_few">%d дня подряд!</string>
+    <string name="mood_streak_many">%d дней подряд!</string>
+    <string name="mood_night">Ещё главу и спать…</string>
+    <string name="mood_battery">Зарядишь меня?</string>
+    <string name="mood_finished">Прочитано! Что дальше?</string>
+    <string name="mood_missing">Я скучала…</string>
+    <string name="mood_time_left">До конца книги %s</string>
+    <string name="mood_charge">Заряд %d%%</string>
+    <string name="mood_backup_failing">☁︎! Резервная копия не удалась</string>
+    <string name="today_caption">СЕГОДНЯ</string>
+    <string name="today_books">книги %1$s · %2$s стр.</string>
+    <string name="today_books_time">книги %s</string>
+    <string name="today_manga">манга %s</string>
+    <string name="continue_reading">Продолжить чтение ▶</string>
+    <string name="book_pages">стр. %1$d / %2$d</string>
+    <string name="book_pages_left">стр. %1$d / %2$d · %3$s</string>
     <string name="now_reading">Сейчас читаю</string>
     <string name="empty_koreader">KOReader ещё не открывал книги</string>
     <string name="empty_manga">Манга не установлена</string>
