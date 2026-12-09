@@ -102,6 +102,8 @@ fun SeriesSheet(group: SeriesGroup, covers: Map<File, File>, nav: ShelfNav, onBo
 /** A volume's [title] without the leading [series] name (and the punctuation after it), if any is left. */
 internal fun volumeCaption(title: String, series: String): String {
     if (series.isBlank() || !title.startsWith(series, ignoreCase = true)) return title
+    // Only a whole word: «Монстры 2» does not start with the series «Монстр».
+    if (title.getOrNull(series.length)?.isLetterOrDigit() == true) return title
     val rest = title.substring(series.length).trimStart { it.isWhitespace() || it in ".,:;-–—" }
     return rest.ifEmpty { title }
 }

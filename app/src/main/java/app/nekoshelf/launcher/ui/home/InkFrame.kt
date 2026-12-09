@@ -23,7 +23,8 @@ import kotlin.math.roundToInt
  * A hand-drawn ink frame: a square PNG (transparent outside, white inside) cut into nine parts.
  * [cornerPx] — the corner square taken as is; [tilePx] — the piece of each side (starting at
  * [tiles]) repeated along the side (never stretched); [innerRadius] — the clip of the content inside the line.
- * Pixel values are of the texture, drawn 1:1 on xhdpi (see [frameScale]).
+ * Pixel values are of the texture, drawn 1:1 on xhdpi (see [frameScale]). The textures live in
+ * drawable-nodpi, so Android never rescales them and these numbers hold on every screen.
  */
 enum class FrameKind(
     @DrawableRes val res: Int,

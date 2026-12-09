@@ -51,6 +51,8 @@ class SeriesSheetTest {
         assertEquals("Том 8", volumeCaption("Реинкарнация безработного. Том 8", "Реинкарнация безработного"))
         assertEquals("Том 2: Начало", volumeCaption("реинкарнация БЕЗРАБОТНОГО — Том 2: Начало", "Реинкарнация безработного"))
         assertEquals("Другая книга", volumeCaption("Другая книга", "Реинкарнация безработного"))
+        // The series name must end at a word boundary: «Монстры 2» is not «Монстр» + «ы 2».
+        assertEquals("Монстры 2", volumeCaption("Монстры 2", "Монстр"))
         // Nothing left after the series name: keep the whole title.
         assertEquals("Реинкарнация безработного", volumeCaption("Реинкарнация безработного", "Реинкарнация безработного"))
     }
